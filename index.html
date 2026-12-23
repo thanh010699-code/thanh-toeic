@@ -59,10 +59,9 @@ nav.tabs a.on{background:rgba(255,255,255,.14);opacity:1}
  <div class="brand"><i><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8l10-5 10 5-10 5z"/><path d="M6 10v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/></svg></i><span>Thanh TOEIC<small>Road to TOEIC · Hành trình đến kỳ thi</small></span></div>
  <button id="inst" class="hide" style="margin-left:auto;background:var(--accbg);color:var(--acc);border-color:transparent;font-size:14px">Cài app</button>
  <nav class="tabs" id="tabs">
-  <a href="#home" data-v="home"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home<small>Trang chủ</small></a>
-  <a href="#reading" data-v="reading"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/><path d="M8 7h7M8 11h7"/></svg>Reading<small>Đọc hiểu</small></a>
-  <a href="#words" data-v="words"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v12"/></svg>Words<small>Từ vựng</small></a>
-  <a href="#speak" data-v="speak"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Speaking<small>Giao tiếp</small></a>
+  <a href="#home" data-v="home"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Today<small>Hôm nay</small></a>
+  <a href="#plan" data-v="plan"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M9 15l2 2 4-4"/></svg>Plan<small>Lộ trình</small></a>
+  <a href="#more" data-v="more"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6M8 6v12M16 6v12M20 9v6M8 12h8"/></svg>Practice<small>Luyện thêm</small></a>
   <a href="#progress" data-v="progress"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19V13M12 19V5M19 19v-9"/></svg>Progress<small>Tiến độ</small></a>
  </nav>
 </div></header>
@@ -417,6 +416,36 @@ body.bk #bk{display:inline-flex}body.bk #inst{display:none}
 .go{display:block;width:100%;max-width:420px;margin-top:14px;font-size:19px}.go small{display:block;font-size:14px;font-weight:500;opacity:.9}
 header.top .brand i{width:48px;height:48px;flex:none;border-radius:13px;background:url(icon-192.png?v=3) center/cover;box-shadow:0 0 0 1px var(--line)}header.top .brand i svg{display:none}
 .dog,.big-l .dog,.fin .dog,.cmsg .dog{border-radius:24%}.dog{background-color:#dfa08a}.cmsg .dog{width:48px;height:48px}
+</style>
+<style>
+.home{max-width:720px}.hbarx{display:flex;justify-content:space-between;align-items:center;gap:10px 16px;flex-wrap:wrap;margin:22px 0 14px}.hbarx h1{font-size:clamp(27px,5vw,36px);margin:0}
+.home .sec{padding:0 0 14px}.home .sec .wrap{padding:0}
+.pill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px;color:var(--mute)}.pill b{color:var(--acc);font-size:16px}
+.scard{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:22px;box-shadow:0 2px 10px rgba(120,60,70,.06)}.scard.ok{background:var(--okbg);border-color:transparent}
+.sh1{display:flex;gap:16px;align-items:center}.sh1 .dog{width:88px;height:88px}.sh1 h2{font-size:32px;margin:0;line-height:1.2}.sh1 h2 small{font-size:20px;color:var(--mute);font-weight:500}
+.parts{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px}
+.parts button{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:12px 14px;border-radius:18px;font-weight:500;background:var(--bg);border:2px solid transparent}
+.parts i{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font:700 18px Lora,serif;border:2px solid var(--c);color:var(--c)}
+.parts span{flex:1;min-width:0}.parts b{display:block;font-size:17px}.parts small{display:block;font-size:14px;color:var(--mute);line-height:1.35}
+.parts em{font-style:normal;font-size:13px;font-weight:600;color:var(--mute);white-space:nowrap}
+.parts .now button{border-color:var(--c);background:var(--card)}.parts .now i{background:var(--c);color:#fff}.parts .now em{color:var(--c)}
+.parts .d i{background:var(--ok);border-color:var(--ok);color:#fff}.parts .d em{color:var(--ok)}
+.lnk{display:block;margin:12px auto 0;background:none;border:0;color:var(--acc);font-weight:600;font-size:15px;text-align:center;text-decoration:none}
+.nexts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.nexts div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column}
+@media(max-width:620px){.nexts{grid-template-columns:minmax(0,1fr)}.scard{padding:16px}.sh1 .dog{width:72px;height:72px}}
+.dws button{min-width:46px;min-height:44px}
+.mth{display:flex;align-items:center;gap:14px;font-size:20px;margin:26px 0 14px;color:var(--mute)}.mth::before,.mth::after{content:"";flex:1;border-top:1px solid var(--line)}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px}
+.bc{display:flex;flex-direction:column;gap:12px;text-align:left;font-weight:500;padding:14px;border-radius:18px;background:var(--card);min-height:0}
+.bc.done{background:light-dark(#e6f5e9,#20342a);border-color:light-dark(#bfe3c8,#35543f)}.bc.cur{border:2px solid var(--acc)}
+.bt{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.bn{background:var(--accbg);color:var(--acc);font-weight:700;font-size:14px;border-radius:999px;padding:3px 12px}.done .bn{background:#2f8a50;color:#fff}.cur .bn{background:var(--acc);color:#fff}
+.cup{margin-left:auto;font-size:13px;font-weight:600;white-space:nowrap}
+.bl{display:grid;gap:6px;flex:1;align-content:start}.bl span{position:relative;padding-left:18px;font-size:14px;line-height:1.4}.bl span::before{content:"";position:absolute;left:2px;top:6px;width:8px;height:8px;border-radius:50%;background:#5b8fd9}.bl .y::before{background:#2f9a55}.bl .z::before{background:var(--mute)}
+.bg{display:flex;gap:6px;flex-wrap:wrap}.bg em{font-style:normal;font-size:12px;font-weight:600;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:2px 9px}
+.bd{font-size:13px;font-weight:600;color:light-dark(#23753f,#8fd3a5)}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:10px}.mt1{display:flex;align-items:center;gap:14px;text-align:left;padding:14px 16px;border-radius:18px;font-weight:500}.mt1>span:first-child{flex:none;color:var(--acc);display:grid}.mt1 b{display:block;font-size:17px}.mt1 small{display:block;font-size:14px;color:var(--mute);line-height:1.35}
+.tbar{background:var(--accbg);border-radius:16px;padding:12px 14px;margin-bottom:12px}.tbar .chips{margin-top:8px}.tbar .chips button{line-height:1.2}.tbar small{display:block;font-size:12px;font-weight:500;color:var(--mute)}.tbar .got{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.pq{max-height:44vh;overflow:auto;text-align:left}.lb .opts{width:100%}.lb .why{text-align:left}
 </style>
 <script>
 {
@@ -889,7 +918,7 @@ function sessBack(){try{if(navigator.audioSession)navigator.audioSession.type="p
 function recKill(){clearTimeout(RC.dog);RC.on=false;RC.cancel=true;try{RC.src&&RC.src.disconnect();RC.node&&RC.node.disconnect()}catch(e){}if(RC.stream)RC.stream.getTracks().forEach(t=>t.stop());if(RC.ctx)RC.ctx.close().catch(()=>{});RC.src=RC.node=RC.stream=RC.ctx=null;sessBack();micState(false)}
 function recStop(){if(!RC.on)return;const{buf,n,sr,cb}=RC,heard=RC.heard||RC.tap&&RC.peak>.002;RC.tap=false;recKill();RC.buf=[];if(!heard){cb(null,"silent");return}cb(b64(wavOf(to16k(buf,n,sr),16000)))}
 const UA=navigator.userAgent,inClaude=/\bClaude\//.test(UA),isCr=/Chrome\/|CriOS/.test(UA)&&!inClaude,onMac=!isIOS&&/Macintosh/.test(UA);
-const VER="23/12 10:21";
+const VER="23/12 10:47";
 const micSys=onMac?`Mở <b>Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Micro</b>, bật cho ${isCr?"Chrome":"Safari (hoặc Thanh TOEIC nếu bạn mở từ Dock)"}, rồi mở lại app.`:"Mở phần cài đặt của máy, cho trình duyệt này dùng micro, rồi mở lại app.";
 const micDenied=()=>inClaude?"Bạn đang mở app bên trong Claude, chỗ này không cho dùng micro. Bấm <b>Chép link</b> rồi dán vào Safari hoặc Chrome.":isIOS?"Mở <b>Cài đặt</b> của iPhone, vào <b>Ứng dụng → Safari → Micro</b>, chọn <b>Cho phép</b>, rồi đóng hẳn app và mở lại.":isCr?"Bấm biểu tượng bên trái thanh địa chỉ, bật <b>Micro</b>, rồi tải lại trang. Vẫn không được thì: "+micSys:onMac?"Trên thanh menu, bấm <b>Safari → Cài đặt cho trang web này</b>, phần <b>Micro</b> chọn <b>Cho phép</b>. Vẫn không được thì: "+micSys:micSys;
 const REC_MSG={get denied(){return micDenied()},sys:micSys,get stuck(){return inClaude?micDenied():"Máy chưa mở mic. Nếu có bảng hỏi dùng micro thì bấm <b>Cho phép</b>. Không thấy bảng nào thì: "+micDenied()},nomic:"Máy này không thấy mic nào. Cắm tai nghe có mic hoặc kiểm tra phần âm thanh của máy.",dead:"Mic mở được nhưng không có tiếng nào về. Đóng hẳn app rồi mở lại nhé.",silent:"Mình chưa nghe thấy gì. Nói gần mic hơn, nói xong thì chạm mic lần nữa để gửi."+(onMac?" Vẫn vậy thì xem <b>Cài đặt hệ thống → Âm thanh → Đầu vào</b> đã chọn đúng mic chưa.":""),fail:"Mic đang bận. Đóng ứng dụng khác đang dùng mic (Zoom, Zalo, Meet) rồi thử lại."};
@@ -1036,21 +1065,6 @@ function plan(){
 }
 const dueList=()=>W.filter(w=>{const s=S.words[w[0]];return s&&s.b>0&&s.due<=today()}).map(w=>w[0]);
 const newList=()=>W.filter(w=>!S.words[w[0]]||!S.words[w[0]].b).map(w=>w[0]);
-function gapDays(){let gap=0,k=addD(today(),-1);while(k>=S.start&&gap<3){const d=S.days[k];if(d&&act(d)>0)break;gap++;k=addD(k,-1)}return gap}
-function newTarget(){let n=plan().cur.w;const due=dueList().length;
- if(due>25)n=0;else if(due>=15)n=Math.floor(n/2);
- const g=gapDays();if(g>=3)n=Math.min(n,4);else if(g>=1)n=Math.min(n,5);
- return n}
-function tasks(){
- const p=plan().cur,d=D(),due=dueList().length,nl=newList().length,nt=newTarget();
- const wNeed=Math.min(nt,d.w+nl);
- const wDone=due===0&&d.w>=wNeed;
- return[
- {k:"words",t:"Từ vựng",d:(due?due+" từ cần ôn · ":"")+(nt?d.w+"/"+wNeed+" từ mới":"chỉ ôn từ cũ"),p:wDone?100:Math.round(100*Math.min(1,(d.w+d.rv)/Math.max(1,wNeed+due+d.rv))),done:wDone},
- {k:"listen",t:"Nghe câu",d:(d.l||0)+"/5 câu",p:Math.round(100*Math.min(1,(d.l||0)/5)),done:(d.l||0)>=5},
- {k:"reading",t:"Reading",d:d.r+"/"+p.r+" câu hôm nay",p:Math.round(100*Math.min(1,d.r/p.r)),done:d.r>=p.r},
- {k:"speak",t:"Giao tiếp",d:d.s+"/"+p.s+" lượt nói",p:Math.round(100*Math.min(1,d.s/p.s)),done:d.s>=p.s}];
-}
 function streak(){let n=0,k=today();const has=x=>{const d=S.days[x];return d&&act(d)>0};if(!has(k))k=addD(k,-1);while(has(k)){n++;k=addD(k,-1)}return n}
 
 /* ================= REMINDER ================= */
@@ -1059,73 +1073,7 @@ const STORY=[["My supervisor asked us to submit the event plan, and the deadline
 let MSG=null;
 const reEsc=t=>t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
 const boldW=(text,ws)=>{let h=esc(text);ws.forEach(w=>{if(w)h=h.replace(new RegExp("\\b("+reEsc(esc(w))+"\\w*)","gi"),"<b>$1</b>")});return h};
-function vRemind(){
- const d=D(),due=dueList().length,nt=newTarget(),T=tasks(),hr=new Date().getHours();
- const wordsDone=T[0].done;
- const m=MSG&&MSG.date===today()?MSG:null;
- const lesson=(m&&Array.isArray(m.words)&&m.words.length?m.words.map(String).filter(w=>WM[w]):newList().slice(0,Math.max(0,nt-d.w)));
- const nx=newList()[0]||shuf(W)[0][0],gi=Math.floor(W.findIndex(w=>w[0]===(wordsDone&&d.w?(W.filter(w=>wst(w[0]).b>0).pop()||W[0])[0]:nx))/4),ST=STORY[gi],sw=W.slice(gi*4,gi*4+4).map(w=>w[0]);
- let title,note;
- if(m&&m.title){title=String(m.title);note=String(m.note||"")}
- else if(wordsDone){title="Xong phần từ vựng hôm nay 👏";note="Tối nay tự kiểm tra 3 câu bên dưới trước khi ngủ, nhớ lại được là từ sẽ ở lâu hơn."}
- else if(hr>=18){title="Vẫn còn kịp: 10 phút từ vựng";note=(due?"Còn "+due+" từ cần ôn. ":"")+(d.w<nt?"Còn "+(nt-d.w)+" từ mới. ":"")+"Mệt thì làm bản ngắn: ôn hết từ đến hạn + 3 từ mới."}
- else{title=nt?"Hôm nay học "+nt+" từ mới":"Hôm nay chỉ ôn, không học từ mới";note=(due?"Ôn "+due+" từ đến hạn trước, rồi học từ mới. ":"")+(gapDays()>=1&&S.days[addD(today(),-1)]===undefined&&addD(today(),-1)>=S.start?"Hôm qua bạn nghỉ, nên hôm nay nhẹ hơn một chút.":"")}
- const recent=W.filter(w=>{const s=S.words[w[0]];return s&&s.b>0}).map(w=>w[0]);
- const quiz=(m&&Array.isArray(m.quiz)&&m.quiz.length)?m.quiz.slice(0,4).map(q=>({q:String(q.q||""),a:String(q.a||"")})):(wordsDone||hr>=18)&&recent.length>=3?shuf(recent).slice(0,3).map((w,i)=>i%2?{q:"Nói tiếng Anh: "+WM[w][3],a:w}:{q:"“"+w+"” nghĩa là gì?",a:WM[w][3]}):[];
- const speak=m&&m.speak?String(m.speak):(new Date().getDate()%2?"It saves me time on repetitive tasks.":(lesson[0]?WM[lesson[0]][4]:WM["repetitive"][4]));
- return `<section class="remind"><div class="wrap"><div class="rcard">
-  <div class="row" style="justify-content:space-between"><span class="tag" style="background:var(--bg)">🔔 Lời nhắc hôm nay${m?" · từ Claude":""}</span><span class="small muted">${vnd(today())}</span></div>
-  <h2>${esc(title)}</h2>${note?`<p style="margin:0">${esc(note)}</p>`:""}
-  ${lesson.length&&!wordsDone?`<div class="wchips">${lesson.map(w=>`<button data-act="say" data-t="${esc(w)}"><b>${esc(w)}</b><span class="small muted">${esc(WM[w][1])} · ${esc(WM[w][3])}</span></button>`).join("")}</div>`:""}
-  <div class="small muted" style="margin-top:8px">Mẹo nhớ: nghe rồi đọc to đoạn chuyện này</div><div class="story">${boldW(ST[0],sw)} <button class="spk" data-act="say" data-t="${esc(ST[0])}">🔊</button> <button class="spk" data-act="say" data-r="0.7" data-t="${esc(ST[0])}">🐢</button></div><details class="small"><summary>Dịch</summary>${esc(ST[1])}</details>
-  <div style="margin-top:12px"><span class="small muted">Nói to 3 lần:</span> <b>${esc(speak)}</b> <button class="spk" data-act="say" data-t="${esc(speak)}">🔊</button></div>
-  ${quiz.length?`<div style="margin-top:12px"><b>Kiểm tra nhanh</b>${quiz.map(q=>`<div class="rq">${esc(q.q)}<details><summary>Xem đáp án</summary>${esc(q.a)}</details></div>`).join("")}</div>`:""}
-  <div class="row" style="margin-top:14px">${wordsDone?`<a href="#speak"><button class="ind">Luyện nói với từ vừa học</button></a>`:`<button class="pri" data-act="go-study">${due?"Ôn "+due+" từ rồi học từ mới":"Học từ mới ngay"}</button>`}</div>
- </div></div></section>`;
-}
-
 /* ================= VIEWS ================= */
-function vHome(){
- const P=plan(),T=tasks();
- const learned=W.filter(w=>wst(w[0]).b>0);
- const pick=learned.length?learned[(new Date().getDate()*7)%learned.length]:W[4];
- const pos=Math.round(100*P.el/P.total);
- const examTxt=P.left>0?`<div class="big">${P.left}<small>days left · ngày</small></div><div class="muted">tới kỳ thi TOEIC · ${vnd(S.exam)} · còn khoảng ${Math.ceil(P.left/7)} tuần</div>`:P.left===0?`<div class="big" style="font-size:56px">Hôm nay thi!</div><div>Chúc Thanh bình tĩnh, đọc kỹ câu hỏi trước.</div>`:`<div class="big" style="font-size:48px">Đã qua ngày thi</div><div>Vào Tiến độ để đặt ngày thi mới.</div>`;
- return `<section class="hero"><div class="wrap"><div class="hcard">
- <div class="hl">
-  <div class="small muted">Your learning journey · Hành trình học tập</div>
-  <h1 class="hi">Welcome back, Thanh!</h1>
-  <div style="font-size:19px">Let's learn together!</div><div class="muted" style="margin-bottom:14px">Mỗi ngày tiến bộ một chút nhé!</div>${(()=>{const t=T.find(x=>!x.done);return `<button class="chunk" style="margin-bottom:14px" data-act="${t?"stop":"lesson"}" data-k="${t?t.k:""}">${t?"Học tiếp: "+t.t:"Xong hết rồi, luyện thêm"}</button>`})()}
-  ${examTxt}
-  <div class="trackwrap"><div class="track">${P.ps.map(p=>`<span style="width:${100*(p.to-p.from)/P.total}%"></span>`).join("")}</div>
-   <div class="pin" style="left:${Math.min(98,Math.max(2,pos))}%" title="Hôm nay"></div></div>
-  <div class="phl">${P.ps.map(p=>`<div style="width:${100*(p.to-p.from)/P.total}%" class="${p===P.cur?"on":""}">${esc(p.n)}<br><span class="small">${vnd(addD(S.start,p.from)).slice(0,-5)}</span></div>`).join("")}</div>
- </div>
- <div class="hr"><img class="art" src="thanh-hero1.webp" width="906" height="680" alt="Minh họa Thanh đội mũ navy, viết ghi chú TOEIC trên iPad bên laptop, cạnh chú chó nâu giữa rừng thông"><div class="streak"><b>${streak()}</b><span>Day streak<br>Ngày liên tiếp</span></div></div>
- </div>
- <h2 class="sh">Today's path <span>Đường học hôm nay · ${D().xp||0} điểm</span></h2>
- ${pathHTML(T)}
- </div></section>
- ${vWelcome()}${vRemind()}
- <section class="sec"><div class="wrap"><h2 class="sh">Play & practice <span>Luyện nhanh vài phút</span></h2>${gamesHTML()}</div></section>
- <section class="sec"><div class="wrap cols">
-  <div class="card shadow"><span class="tag">Shadowing · Nghe và nhại lại</span>
-   <div class="en">${esc(pick[4])}</div><div class="muted small">${esc(pick[0])} ${esc(pick[1])} · ${esc(pick[3])}</div>
-   <div class="row" style="margin-top:12px"><button class="spk" data-act="say" data-t="${esc(pick[4])}">🔊 Nghe</button><button class="spk" data-act="shadow" data-t="${esc(pick[4])}">🔁 Shadowing</button></div>
-   <div id="shbar" style="margin-top:8px"></div>
-   <p class="small muted">Nghe chậm ${S.shadowN||2} lần rồi tự nhiên 1 lần. Sau mỗi lần có khoảng lặng để bạn đọc to theo.</p></div>
-  <div class="card"><span class="tag">Kế hoạch giai đoạn</span>
-   <h3 style="margin:10px 0 6px;font-size:20px">${esc(P.cur.n)}</h3>
-   <p style="margin:0 0 8px">${esc(P.cur.d)}</p>
-   <ul class="small" style="margin:0;padding-left:18px">
-    <li>${P.cur.w?"Tối đa "+P.cur.w+" từ mới mỗi ngày (tự giảm khi nhiều từ cần ôn hoặc khi bạn nghỉ) + ôn hết từ đến hạn":"Không học từ mới: chỉ ôn từ cũ"}</li>
-    <li>${P.cur.r} câu Reading mỗi ngày</li><li>${P.cur.s} lượt nói: phản xạ nhanh hoặc hội thoại với AI</li></ul></div>
-  <div class="card"><span class="tag">Cấu trúc phần Reading</span>
-   <div style="margin-top:12px">${[["Part 5",30,"Điền câu"],["Part 6",16,"Điền đoạn"],["Part 7",54,"Đọc hiểu"]].map(x=>`<div class="hbar"><span>${x[0]}</span><div class="bar"><i style="width:${x[1]/54*100}%"></i></div><span class="small">${x[1]} câu</span></div>`).join("")}</div>
-   <p class="small muted" style="margin:6px 0 0">100 câu trong 75 phút. Part 7 chiếm hơn nửa bài, nên giữ thời gian ở Part 5–6 thật nhanh.</p></div>
- </div></section>`;
-}
-
 /* ---------- Reading ---------- */
 let R={tab:"p5",i:0,order:null,answered:{},p:0,gen:false,keep:new Set()};
 function rec(id,ok){S.ans[id]={c:ok,t:today()};const d=D();d.r++;if(ok)d.rc++;save()}
@@ -1227,10 +1175,7 @@ function mkBuild(en){
  return{en,ans,tiles:shuf(ans.concat(more)),sel:[]};
 }
 const mkMatch=ks=>({t:"match",l:shuf(ks),r:shuf(ks),gone:[],a:null,bad:null});
-function lessonWords(){
- const due=shuf(dueList()).slice(0,8),n=Math.min(due.length>5?3:4,Math.max(0,newTarget()-D().w));
- return{due,nw:newList().slice(0,n)};
-}
+function lessonWords(){return{due:shuf(dueList()).slice(0,8),nw:[]}}
 function openLesson(kind,steps,srs){
  const left={};steps.forEach(s=>{if(s.w)left[s.w]=(left[s.w]||0)+1});
  L={kind,steps,srs,left,err:{},i:0,ok:null,pick:null,combo:0,best:0,right:0,tries:0,xp:0,t0:Date.now(),done:[],fresh:true,end:false};
@@ -1258,20 +1203,20 @@ function startMatch(){
  L.tm=setInterval(()=>{if(!L||L.kind!=="race"){return}L.left--;const b=$("#rt");if(b)b.style.width=100*L.left/60+"%";const n=$("#rn");if(n)n.textContent=L.left+" giây";
   if(L.left<=0){clearInterval(L.tm);L.end=true;L.rec=L.score>(S.mb||0);if(L.rec)S.mb=L.score;const x=L.score*2;L.xp=x;if(L.score){D().rv++;addXP(x)}save();render()}},1000);
 }
-function quitLesson(){if(L&&L.tm)clearInterval(L.tm);L=null;hush();render();window.scrollTo(0,0)}
+function quitLesson(){if(L&&L.tm)clearInterval(L.tm);const ss=L&&L.ses;L=null;hush();if(ss){location.hash="#home";return}render();window.scrollTo(0,0)}
 function autoplay(){
  const s=L&&!L.end&&L.steps[L.i];if(!s)return;
- if(s.t==="meet")say(s.w+". "+WM[s.w][4]);else if(s.t==="lis"||s.t==="type")say(s.w);else if(s.t==="build")say(s.en);
+ if(s.t==="meet")say(s.w+". "+WM[s.w][4]);else if(s.t==="lis"||s.t==="type")say(s.w);else if(s.t==="build")say(s.en);else if(s.t==="q"&&s.first)say(s.au);
 }
 function answer(ok){
  const s=L.steps[L.i];L.ok=ok;L.tries++;hush();ding(ok);
- if(ok){L.right++;L.combo++;L.best=Math.max(L.best,L.combo);L.xp+=10;addXP(10);if(L.kind==="listen"&&!s.again){const d=D();d.l=(d.l||0)+1}}
+ if(ok){L.right++;L.combo++;L.best=Math.max(L.best,L.combo);L.xp+=10;addXP(10);if((L.kind==="listen"||L.ses&&L.ses.k==="l")&&!s.again){const d=D();d.l=(d.l||0)+1}}
  else{L.combo=0;if(s.w)L.err[s.w]=(L.err[s.w]||0)+1;
-  if(!s.again){const n=s.w?step(s.t,s.w):{t:"build",...mkBuild(s.en)};n.again=true;L.steps.push(n);if(s.w)L.left[s.w]++}}
- if(s.w)settle(s.w);
+  if(!s.again&&s.t!=="q"){const n=s.w?step(s.t,s.w):{t:"build",...mkBuild(s.en)};n.again=true;L.steps.push(n);if(s.w)L.left[s.w]++}}
+ if(s.w)settle(s.w);if(s.id)rec(s.id,ok);
  save();render();
- const after=s.t==="lis"||s.t==="vi"||s.t==="type"?s.w:s.t==="cloze"?WM[s.w][4]:s.en;
- setTimeout(()=>{if(L&&L.steps[L.i]===s&&L.ok!==null)say(after)},380);
+ const after=s.t==="lis"||s.t==="vi"||s.t==="type"?s.w:s.t==="cloze"?WM[s.w][4]:s.t==="q"?(/-{4,}/.test(s.q.q)?fillQ(s.q):""):s.en;
+ setTimeout(()=>{if(after&&L&&L.steps[L.i]===s&&L.ok!==null)say(after)},380);
 }
 function settle(k){
  if(--L.left[k]>0)return;
@@ -1286,7 +1231,7 @@ function settle(k){
 function nextStep(){
  const s=L.steps[L.i];if(s.t==="meet")settle(s.w);
  L.i++;L.ok=null;L.pick=null;L.fresh=true;
- if(L.i>=L.steps.length){L.end=true;L.secs=Math.round((Date.now()-L.t0)/1000);hush();ding(true);save()}
+ if(L.i>=L.steps.length){L.end=true;if(L.ses)mark(L.ses.n,L.ses.k);L.secs=Math.round((Date.now()-L.t0)/1000);hush();ding(true);save()}
  render();window.scrollTo(0,0);autoplay();
 }
 function tapMatch(side,k){
@@ -1327,10 +1272,11 @@ function vLesson(){
  else if(s.t==="type"){q="Nghe và gõ lại từ";
   b=ears(s.w)+`<div style="text-align:center" class="muted">${esc(w[3])} · ${s.w.length} ký tự, bắt đầu bằng “${esc(s.w[0])}”</div><input class="typ" id="ltype" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Gõ từ bạn nghe" value="${dn?esc(L.pick):""}" ${dn?"disabled":""}>`;
   cta=`<button class="chunk" data-act="l-check">Kiểm tra</button>`}
+ else if(s.t==="q"){q=qTitle(s);b=qHTML(s,dn)}
  else if(s.t==="match"){q="Ghép từ với nghĩa";b=matchHTML(s);cta=`<button class="chunk" data-act="l-next" ${s.gone.length===s.l.length?"":"disabled"}>Tiếp tục</button>`}
  const wl=w?`<span class="aw"><strong>${esc(w[0])}</strong> <span class="ip in">${esc(w[1])}</span></span><span class="mv">${esc(w[3])}</span>`:"",sl=t=>`<span class="aw"><strong>${esc(t)}</strong></span>${trHTML(t)}`;
- const right=s.t==="build"?sl(s.en):s.t==="cloze"?wl+`<span class="sep"></span>`+sl(w[4]):wl;
- const ft=dn?`<div class="ft ${L.ok?"y":"n"}"><div class="fb"><span class="dog"></span><div><b>${L.ok?PRAISE[L.i%PRAISE.length]+(L.combo>=3?" "+L.combo+" câu liền":""):s.again?"Chưa đúng, xem lại đáp án nhé":"Chưa đúng, câu này sẽ quay lại"}</b>${right}</div></div><button class="chunk" data-act="l-next">Tiếp tục</button></div>`:cta?`<div class="ft">${cta}</div>`:"";
+ const right=s.t==="q"?qWhy(s):s.t==="build"?sl(s.en):s.t==="cloze"?wl+`<span class="sep"></span>`+sl(w[4]):wl;
+ const ft=dn?`<div class="ft ${L.ok?"y":"n"}"><div class="fb"><span class="dog"></span><div><b>${L.ok?PRAISE[L.i%PRAISE.length]+(L.combo>=3?" "+L.combo+" câu liền":""):s.again||s.t==="q"?"Chưa đúng, xem lại đáp án nhé":"Chưa đúng, câu này sẽ quay lại"}</b>${right}</div></div><button class="chunk" data-act="l-next">Tiếp tục</button></div>`:cta?`<div class="ft">${cta}</div>`:"";
  return `<div class="ls"><div class="ltop"><button class="lbk" data-act="l-quit">‹ Quay lại</button><div class="bar"><i style="width:${100*(L.i+(dn?1:0))/L.steps.length}%"></i></div><span class="cb">${L.xp} điểm</span></div>
  <div class="lb ${fr}"><h1 class="lq">${esc(q)}</h1>${b}</div>${ft}</div>`;
 }
@@ -1339,14 +1285,15 @@ function vEnd(){
  const st=race?[[L.score,"cặp đúng"],[L.miss,"lần nhầm"],["+"+L.xp,"điểm"]]:[["+"+L.xp,"điểm"],[acc+"%","chính xác"],[Math.floor(L.secs/60)+":"+String(L.secs%60).padStart(2,"0"),"thời gian"]];
  const col=["#a8495f","#e8b3c0","#f0b57a","#9dbb86","#a58bc4"];
  return `<div class="cf">${[...Array(26)].map((_,i)=>`<i style="left:${(i*37)%100}%;background:${col[i%5]};animation-delay:${(i%9)*.09}s"></i>`).join("")}</div>
- <div class="ls"><div class="lb fin"><span class="dog"></span><h1 class="lq" style="font-size:32px">${race?(L.rec?"Kỷ lục mới!":"Hết giờ!"):"Xong bài học!"}</h1>
+ <div class="ls"><div class="lb fin"><span class="dog"></span><h1 class="lq" style="font-size:32px">${race?(L.rec?"Kỷ lục mới!":"Hết giờ!"):L.ses?"Xong phần "+PN[L.ses.k][0]+"!":"Xong bài học!"}</h1>
  <div class="fst">${st.map(x=>`<div><b>${x[0]}</b>${x[1]}</div>`).join("")}</div>
  ${(L.done||[]).length?`<div class="fw">${L.done.map(([k,bad,due])=>`<div><span><b>${esc(k)}</b> <span class="muted">${esc(WM[k][3])}</span></span><span class="small muted" style="white-space:nowrap">${L.srs?(bad?"sai "+bad+" · ":"")+"ôn "+vnd(due).slice(0,-5):bad?"sai "+bad:"nhớ tốt"}</span></div>`).join("")}</div>`:""}</div>
- <div class="ft"><button class="chunk" data-act="l-again">${race?"Chơi lại":"Học thêm một lượt"}</button><div class="row" style="justify-content:center;margin-top:10px"><button data-act="l-speak">Luyện nói tiếp</button><button data-act="l-home">Về trang chủ</button></div></div></div>`;
+ ${L.ses?partEnd():`<div class="ft"><button class="chunk" data-act="l-again">${race?"Chơi lại":"Học thêm một lượt"}</button><div class="row" style="justify-content:center;margin-top:10px"><button data-act="l-speak">Luyện nói tiếp</button><button data-act="l-home">Về trang Hôm nay</button></div></div>`}</div>`;
 }
 function lessonAct(a,b){
  const s=L.steps[L.i];
  if(a==="l-quit")quitLesson();
+ else if(a==="l-q"){if(L.ok===null){L.pick=+b.dataset.o;answer(L.pick===s.a)}}
  else if(a==="l-pick"){if(L.ok===null){L.pick=b.dataset.k;answer(L.pick===s.w)}}
  else if(a==="l-tile"){s.sel.push(+b.dataset.i);render()}
  else if(a==="l-un"){s.sel.splice(+b.dataset.i,1);render()}
@@ -1364,25 +1311,13 @@ document.addEventListener("keydown",e=>{
  else if(/^[1-4]$/.test(e.key)&&s.o&&L.ok===null){const b=document.querySelectorAll(".ch button")[+e.key-1];b&&b.click()}
 });
 const GAMES=[["listen","t2","ear","Nghe chép câu","6 câu, nghe rồi xếp lại từng từ"],["race","t3","pair","Ghép cặp 60 giây",""],["flash","t1","card","Thẻ lật","Lật thẻ, tự chấm mức nhớ"],["reflex","t4","clock","Phản xạ 8 giây","Thấy tình huống, nói ngay tiếng Anh"]];
-const gamesHTML=()=>`<div class="games">${GAMES.map(g=>`<button class="game ${g[1]}" data-act="game" data-g="${g[0]}">${ic(g[2],34)}<b>${g[3]}</b><span>${g[0]==="race"?"Kỷ lục: "+(S.mb||0)+" cặp":g[4]}</span></button>`).join("")}</div>`;
-function pathHTML(T){
- const c={words:["#a8495f","card"],listen:["#7d5fa8","ear"],reading:["#b8692f","book"],speak:["#54793f","mic"]};
- const now=T.findIndex(t=>!t.done);
- return `<div class="path">${T.map((t,i)=>`<button class="stop ${i===now?"now":""}" data-act="stop" data-k="${t.k}" style="--c:${c[t.k][0]}">${i===now?`<span class="bub">Bắt đầu</span>`:""}<span class="nd" style="--p:${t.p}"><i>${ic(t.done?"ok":c[t.k][1],32)}</i></span><span class="tx"><b>${t.t}</b><span class="d">${esc(t.d)}</span></span></button>`).join("")}</div>`;
-}
-function lessonCard(){
- const{due,nw}=lessonWords(),any=due.length+nw.length;
- return `<div class="big-l"><span class="dog"></span><div><h2>${any?"Bài học tiếp theo":"Hôm nay đủ từ rồi"}</h2><p>${any?[due.length?"Ôn "+due.length+" từ":"",nw.length?nw.length+" từ mới: "+nw.join(", "):""].filter(Boolean).join(" · "):"Luyện thêm một lượt với những từ đã học, không ảnh hưởng lịch ôn."}</p><button class="chunk" data-act="lesson">${any?"Vào học":"Luyện thêm"}</button></div></div>`;
-}
-
 /* ---------- Words ---------- */
 let V={mode:"home",q:[],i:0,flip:false,topic:"all",find:""};
 function startStudy(kind){
  const p=plan().cur,d=D();
  let q=[];
  if(kind!=="new")q=shuf(dueList());
- if(kind!=="review"){const n=kind==="new"?Math.max(newTarget()-d.w,3):Math.max(0,newTarget()-d.w);q=q.concat(newList().slice(0,n))}
- if(kind==="flash"&&!q.length)q=pickN(W.map(w=>w[0]),10);
+ if(!q.length){const k=W.filter(w=>wst(w[0]).b>0).map(w=>w[0]);q=pickN(k.length>=6?k:W.map(w=>w[0]),10)}
  if(!q.length){toast("Không còn từ nào cần học lúc này 🎉");return}
  V={...V,mode:"study",q,i:0,flip:false};render();
 }
@@ -1416,10 +1351,7 @@ function vWords(){
  }
  const list=W.filter(w=>(V.topic==="all"||w[5]===V.topic)&&(!V.find||(w[0]+" "+w[3]).toLowerCase().includes(V.find.toLowerCase())));
  return `<div class="wrap"><div class="view-head"><h1>Từ vựng TOEIC</h1><p class="muted" style="margin:6px 0 0">${learned}/${W.length} từ đã học · ${master} từ đã thuộc chắc</p></div>
- ${lessonCard()}
- ${gamesHTML()}
- <p class="small muted" style="margin:14px 0 0">Còn ${due} từ đến hạn ôn · ${d.w}/${newTarget()} từ mới hôm nay · ${nl} từ chưa học. Từ nào nhớ thì lịch ôn giãn dần: 1, 2, 4, 7, 14 ngày. Từ nào sai thì mai gặp lại.</p>
- <h2 class="sh">Word bank <span>Kho từ</span></h2>
+ <p class="small muted" style="margin:10px 0 0">Từ mới được học dần theo từng buổi trong lộ trình. Chỗ này để tra và nghe lại.</p>
  <div class="row" style="margin:8px 0 12px"><input id="wfind" placeholder="Tìm từ hoặc nghĩa…" value="${esc(V.find)}" style="max-width:320px"></div>
  <div class="chips" style="margin-bottom:12px"><button class="${V.topic==="all"?"on":""}" data-act="topic" data-t="all">Tất cả</button>${TOPICS.map(t=>`<button class="${V.topic===t[0]?"on":""}" data-act="topic" data-t="${t[0]}">${t[1]}</button>`).join("")}</div>
  <div class="wlist">${list.map(w=>{const b=wst(w[0]).b;return `<div class="wi"><div class="h"><b>${esc(w[0])}</b><span class="dots">${[1,2,3,4,5].map(i=>`<i class="${b>=i?"on":""}"></i>`).join("")}</span></div><div class="small muted">${esc(w[1])} · ${esc(w[2])} · ${esc(w[3])}</div><div class="small" style="margin-top:4px">${esc(w[4])}</div><button class="spk small" style="margin-top:6px;min-height:36px" data-act="say" data-t="${esc(w[0])}. ${esc(w[4])}">🔊</button></div>`}).join("")}</div>
@@ -1478,14 +1410,14 @@ function startCoach(mode,topic){
  const past=c.sessions.slice(-3).flatMap(s=>s.phrases||[]);
  if(mode==="review"){
   const last=c.sessions[c.sessions.length-1];if(!last||!(last.phrases||[]).length){toast("Chưa có buổi nói nào để ôn.");return}
-  C={...C,phase:"rep",mode:"review",topic:null,log:[{who:"coach",text:"Ôn bài buổi trước nhé. Mình đọc câu tiếng Việt, bạn nói bằng tiếng Anh.",vi:""}],queue:shuf(last.phrases).slice(0,5).map(p=>({en:String(p.en),vi:String(p.vi||""),hide:true})),qi:0,sum:null,next:null};
+  C={...C,phase:"rep",mode:"review",topic:null,ses:0,log:[{who:"coach",text:"Ôn bài buổi trước nhé. Mình đọc câu tiếng Việt, bạn nói bằng tiếng Anh.",vi:""}],queue:shuf(last.phrases).slice(0,5).map(p=>({en:String(p.en),vi:String(p.vi||""),hide:true})),qi:0,sum:null,next:null};
  }else{
   const rep=new Date().getDate()%2===0;
   let pool=shuf(REVIEW_BASE.slice(1).concat(past.map(p=>String(p.en))));
   const warm=[rep?REVIEW_BASE[0]:pool.pop(),pool.pop()].filter(Boolean).map(en=>({en,vi:(sInfo(en)||["",""])[1],hide:false}));
-  C={...C,phase:"rep",mode:"talk",topic,log:[{who:"coach",text:"Khởi động trước: nghe rồi nói lại 2 câu ôn nhé.",vi:""}],queue:warm,qi:0,sum:null,next:null};
+  C={...C,phase:"rep",mode:"talk",topic,ses:topic.ses||0,log:[{who:"coach",text:"Khởi động trước: nghe rồi nói lại 2 câu ôn nhé.",vi:""}],queue:warm,qi:0,sum:null,next:null};
   /* câu mở đầu có sẵn giọng thu, nên nghe tự nhiên trên mọi máy */
-  const op=pickN(COPEN[topic.id],1)[0];C.first=Promise.resolve({next:op[0],next_hint:op[1]});
+  const op=topic.open||pickN(COPEN[topic.id],1)[0];C.first=Promise.resolve({next:op[0],next_hint:op[1]});
  }
  S.caps={at:new Date().toISOString(),way:micWay(),sr:!!SRK,app:standalone(),ua:navigator.userAgent.slice(0,160)};save();
  if(mode!=="review"&&flow()==="live"){C.log=[];C.queue=[];C.qi=0;afterQueue();return}
@@ -1527,10 +1459,10 @@ async function sendAnswer(said,audio){
  said=(said||"").trim();if(!said&&!audio||C.busy)return;C.retry=null;
  clearErr();const me={who:"me",text:audio?"🎙 Coach đang nghe lại câu của bạn…":said,ans:true};C.log.push(me);stopShadow();hush();C.busy=true;C.phase="wait";D().s++;save();render();
  const hist=C.log.filter(x=>x!==me).filter(x=>x.who==="coach"||(x.who==="me"&&x.ans)).slice(-10).map(x=>(x.who==="coach"?"Coach: ":"Thanh: ")+x.text).join("\n");
- const bank=useTTS()?[]:bankFor();
+ const bank=useTTS()?[]:C.ses?talkBank():bankFor();
  try{
   const r=await ask(`${coachSys()}
-Topic: ${C.topic.en}. TOEIC words she learned (recycle naturally when it fits): ${shuf(myWords()).slice(0,6).join(", ")}.
+Topic: ${C.topic.en}. ${C.ses?talkPrompt():"TOEIC words she learned (recycle naturally when it fits): "+shuf(myWords()).slice(0,6).join(", ")+"."}
 Conversation so far:
 ${hist}
 
@@ -1564,7 +1496,7 @@ Return JSON only:
   C.chunks=Array.isArray(r.chunks)?r.chunks.map(String).filter(Boolean).slice(0,3):[];
   C.log.push({who:"fb",ok,better,ipa:String(r.better_ipa||"").replace(/^\/|\/$/g,""),mvi:String(r.better_vi||""),errs,vocab:(r.vocab||[]).slice(0,4).map(v=>({vi:String(v.vi||""),en:String(v.en||"")})),sounds:C.sounds,praise:String(r.praise||"")});
   C.next={q:pickQ,react,hint:String(r.next_hint||""),fix:!ok&&flow()==="live"&&useTTS()?"You can say: "+better:""};
-  C.turns=(C.turns||0)+1;save();
+  C.turns=(C.turns||0)+1;save();talkMark();
   if(ok||flow()==="live"){C.busy=false;askNext();return}
   C.queue=[];C.qi=0;C.target=better;C.tvi=String(r.better_vi||"");C.hide=false;C.tries=0;C.phase="rep";
   C.busy=false;render();shadow(better,C.chunks);
@@ -1580,7 +1512,7 @@ async function starter(){
 }
 async function endCoach(){
  const said=C.log.filter(x=>x.who==="me"&&x.ans);
- if(!said.length){C.phase="pick";C.log=[];render();return}
+ if(!said.length){C.phase="pick";C.log=[];if(C.ses){C.ses=0;location.hash="#home"}render();return}
  C.busy=true;C.phase="wait";render();
  const fb=C.log.filter(x=>x.who==="fb").map(x=>`- said → better: ${x.better}${x.errs.length?" (errors: "+x.errs.map(e=>e.tag).join(", ")+")":""}`).join("\n");
  try{const r=await ask(`${coachSys()}
@@ -1617,6 +1549,7 @@ function vCoach(){
   const c=coach(),last=c.sessions[c.sessions.length-1],tags=topTags();
   return `${C.log.length?`<div class="chat" style="max-height:none;margin-bottom:12px">${C.log.map(logHTML).join("")}</div>`:""}
   ${G.key?"":keyCard()}
+  ${talkCard()}
   <div class="card" style="max-width:820px;margin-bottom:14px"><h3 style="font-size:21px;margin-bottom:6px">Nói chuyện với coach</h3>
   <p style="margin:0">${flow()==="live"?"Coach hỏi thành tiếng, bạn nói trả lời, app tự gửi khi bạn ngừng. Coach sửa câu cho bạn rồi hỏi tiếp luôn, như đang trò chuyện.":"Khởi động bằng 2 câu ôn. Sau mỗi câu trả lời, coach sửa rồi bạn nói lại câu đúng để app chấm từng từ, xong mới sang câu tiếp."}</p>
   ${G.key?`<button class="chunk go" data-act="c-go">🎤 Bắt đầu nói<small>${esc(lastTopic().vi)}</small></button>`:""}<p class="small muted" style="margin:14px 0 6px">Cách luyện</p><div class="seg" style="margin:0"><button class="${flow()==="live"?"on":""}" data-act="c-flow" data-f="live">Nói trực tiếp</button><button class="${flow()==="drill"?"on":""}" data-act="c-flow" data-f="drill">Sửa rồi nói lại</button></div>
@@ -1633,7 +1566,7 @@ function vCoach(){
   ${(s.phrases||[]).length?`<b>Câu/từ mới của buổi</b>${s.phrases.map(p=>`<div class="rq">${esc(p.en)} ${sayBtn(p.en)} <div class="small muted">${esc(p.vi)}</div></div>`).join("")}`:""}
   ${(s.mistakes||[]).length?`<b style="display:block;margin-top:10px">Lỗi cần nhớ</b>${s.mistakes.map(m=>`<div class="rq small">✗ ${esc(m.said)}<br>✓ <b>${esc(m.better)}</b> · ${esc(m.why_vi)}</div>`).join("")}`:""}
   <p class="small muted">Các câu này sẽ quay lại ở phần khởi động và “Ôn bài buổi trước”.</p>
-  <button class="pri" data-act="c-new">Xong · chọn chủ đề khác</button></div>`;
+  ${C.ses?talkEnd():`<button class="pri" data-act="c-new">Xong · chọn chủ đề khác</button>`}</div>`;
  }
  const panel=C.phase==="rep"?`<div class="say">
    ${C.hide?`<div class="small muted">Nói bằng tiếng Anh:</div><div class="tgt">${esc(C.tvi)}</div>`:`<div class="small muted">${C.queue.length&&C.qi<C.queue.length&&C.mode==="talk"?"Khởi động · nghe rồi nói lại":"Giờ nói lại câu này"}</div><div class="tgt">${esc(C.target)} ${sayBtn(C.target,0.9)}${sayBtn(C.target,0.7,"🐢")}</div>${sInfo(C.target)?ipHTML(sInfo(C.target)[0]):""}${C.tvi?`<div class="mv">${esc(C.tvi)}</div>`:""}`}
@@ -1648,7 +1581,7 @@ function vCoach(){
    <div class="row" style="margin-top:8px">${C.retry?`<button class="pri" data-act="c-retry">Gửi lại câu vừa nói</button>`:""}<button data-act="c-hint" ${C.busy?"disabled":""}>💡 Bí rồi, gợi ý đi</button><button data-act="c-end">Kết thúc & tóm tắt</button></div>`
  :`<p class="muted">Coach đang nghĩ câu trả lời…</p>`;
  return `<div class="card intalk" style="max-width:820px"><div class="row" style="justify-content:space-between;margin-bottom:8px"><span class="tag">${esc(C.topic?C.topic.vi:"Ôn bài")}</span><span class="small muted">Hôm nay: ${D().s} lượt nói</span></div>
-  <div class="chat" id="chat">${C.log.map(logHTML).join("")}</div>${errCard()}${panel}</div>`;
+  ${C.ses?talkBar():""}<div class="chat" id="chat">${C.log.map(logHTML).join("")}</div>${errCard()}${panel}</div>`;
 }
 function vSpeak(){
  const tabs=[["coach","Nói chuyện với coach"],["reflex","Phản xạ 8 giây"]];
@@ -1671,9 +1604,9 @@ function vSpeak(){
    <p class="small muted">Hôm nay: ${D().s} lượt nói.</p>`;}
  }else body=vCoach();
  if(K.tab==="coach"&&C.phase!=="pick"&&C.phase!=="end")return `<div class="wrap" style="padding-top:12px">${body}</div>`;
- return `<div class="wrap"><div class="view-head"><h1>Giao tiếp mỗi ngày</h1><p class="muted" style="margin:6px 0 0">Nói ít mà đều: mỗi ngày ${plan().cur.s} lượt.</p></div>
+ return `<div class="wrap"><div class="view-head"><h1>Giao tiếp mỗi ngày</h1><p class="muted" style="margin:6px 0 0">Nói chuyện tự do. Phần nói của buổi học nằm ở trang Hôm nay.</p></div>
  <div class="seg">${tabs.map(t=>`<button class="${K.tab===t[0]?"on":""}" data-act="k-tab" data-t="${t[0]}">${t[1]}</button>`).join("")}</div>${envCard()}${errCard()}${body}
- <div class="row" style="margin-top:16px"><button data-act="dg">Kiểm tra mic và coach</button><span class="small muted">Bản 23/12 10:21</span></div></div>`;
+ <div class="row" style="margin-top:16px"><button data-act="dg">Kiểm tra mic và coach</button><span class="small muted">Bản 23/12 10:47</span></div></div>`;
 }
 
 /* ---------- Progress ---------- */
@@ -1696,16 +1629,16 @@ function vProgress(){
    <div class="days">${dd.map(k=>{const d=S.days[k],v=d?act(d):0;return `<div class="${k===today()?"t":""}" title="${vnd(k)}: ${v}"><span style="height:${Math.round(100*v/mx)}%"></span>${pd(k).getDate()}</div>`}).join("")}</div></div>
   <div class="card"><h3 style="font-size:19px;margin-bottom:6px">Độ chính xác Reading</h3>
    ${[["Part 5",p5],["Part 6",p6],["Part 7",p7],["Bài AI",ai]].map(([n,x])=>`<div class="hbar"><span>${n}</span><div class="bar"><i style="width:${pc(x)}%"></i></div><span class="small">${x.n?pc(x)+"% · "+x.n:"chưa làm"}</span></div>`).join("")}
-   <p class="small muted">Mục tiêu nên đặt: Part 5 trên 80% trước khi chuyển sang giai đoạn Luyện đề.</p></div>
+   <p class="small muted">Mục tiêu nên đặt: Part 5 trên 80%.</p></div>
  </div>
  <div class="card" style="margin-top:16px"><h3 style="font-size:19px;margin-bottom:12px">Cài đặt lộ trình</h3>
   <div class="form">
    <label>Ngày thi<input type="date" id="f-exam" value="${esc(S.exam)}"></label>
-   <label>Ngày bắt đầu lộ trình<input type="date" id="f-start" value="${esc(S.start)}"></label>
+   <label>Ngày bắt đầu học<input type="date" id="f-start" value="${esc(S.start)}"></label>
    <label>Điểm hiện tại (nếu biết)<input id="f-cur" inputmode="numeric" placeholder="VD: 450" value="${esc(S.cur)}"></label>
    <label>Điểm mục tiêu<input id="f-target" inputmode="numeric" value="${esc(S.target)}"></label></div>
   <h3 style="font-size:19px;margin:20px 0 2px">Giọng đọc bài học</h3>
-  <p class="small muted" style="margin:0">Giọng AI thu sẵn cho mọi từ, câu ví dụ, câu mẫu và câu Part 5 có sẵn. Chạm để đổi và nghe thử. <b>Bản 23/12 10:21</b></p>
+  <p class="small muted" style="margin:0">Giọng AI thu sẵn cho mọi từ, câu ví dụ, câu mẫu và câu Part 5 có sẵn. Chạm để đổi và nghe thử. <b>Bản 23/12 10:47</b></p>
   <div class="vcs">${NV.map(v=>`<button data-act="nv" data-v="${v[0]}" class="${nvId()===v[0]?"on":""}" aria-pressed="${nvId()===v[0]}"><b>${v[1]}</b><small>${v[2]}</small></button>`).join("")}</div>
   <button data-act="atest">Không nghe được? Kiểm tra âm thanh</button><div id="adiag"></div>
   <label class="row" style="margin:10px 0"><input type="checkbox" id="f-snd" style="width:22px;min-height:22px;height:22px" ${S.mute?"":"checked"}> Tiếng báo đúng / sai</label>
@@ -1749,6 +1682,8 @@ function progMerge(r){
  for(const k in r.days)if(/^\d{4}-\d\d-\d\d$/.test(k)){const d=S.days[k]||(S.days[k]={w:0,rv:0,r:0,rc:0,s:0});for(const f of["w","rv","r","rc","s","l","xp"])if(r.days[k][f])d[f]=Math.max(num(d[f]),num(r.days[k][f]))}
  const ids=new Set((S.ai||[]).map(x=>x.id));(Array.isArray(r.ai)?r.ai:[]).forEach(x=>{if(x&&x.id&&!ids.has(x.id))S.ai.push(x)});
  const c=coach(),rc=r.coach||{};const seen=new Set(c.sessions.map(x=>JSON.stringify(x)));(rc.sessions||[]).forEach(x=>{if(!seen.has(JSON.stringify(x)))c.sessions.push(x)});for(const t in rc.tags||{})if(TAGVI[t])c.tags[t]=Math.max(num(c.tags[t]),num(rc.tags[t]));
+ if(r.plan&&typeof r.plan==="object"){const p=pln(),o=r.plan;if(fresh&&!Object.keys(p.ses).length&&Array.isArray(o.on)){const d=o.on.filter(x=>x>=0&&x<7);if(d.length)p.on=d}
+  for(const n in o.ses||{})if(/^\d+$/.test(n)){const a=o.ses[n]||{},s=p.ses[n]||(p.ses[n]={p:{},sk:{}});for(const k of PK){if((a.p||{})[k]){s.p[k]=1;delete s.sk[k]}else if((a.sk||{})[k]&&!s.p[k])s.sk[k]=1}if(a.done&&(!s.done||a.done<s.done))s.done=String(a.done).slice(0,10)}}
  S.xp=Math.max(num(S.xp),num(r.xp));S.mb=Math.max(num(S.mb),num(r.mb));
  if(r.start&&r.start<S.start)S.start=String(r.start);
  if(fresh)["exam","cur","target","nv","mute","shadowN","flow"].forEach(k=>{if(r[k]!==undefined)S[k]=r[k]});
@@ -1768,7 +1703,7 @@ function goBack(){
  if(cur==="speak"&&K.tab==="coach"&&C.phase!=="pick"&&!C.busy&&C.phase!=="wait"){
   stopShadow();hush();if(RC.on||RC.starting)recKill();else if(mic.on){mic.done=null;micStop()}
   if(C.phase!=="end"&&C.mode==="talk"&&C.log.some(x=>x.who==="me"&&x.ans)){modal(`<h3>Dừng buổi nói?</h3><p>Kết thúc thì coach tóm tắt các câu bạn vừa học.</p><div class="row"><button class="pri" data-act="b-end">Kết thúc và tóm tắt</button><button data-act="ai-help-x">Nói tiếp</button></div>`);return}
-  C.phase="pick";C.log=[];C.retry=null;render();window.scrollTo(0,0);return}
+  C.phase="pick";C.log=[];C.retry=null;if(C.ses){C.ses=0;location.hash="#home";return}render();window.scrollTo(0,0);return}
  hsBack=true;location.hash="#"+(HS.pop()||"home");
 }
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;
@@ -1791,10 +1726,184 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
  else if(a==="c-retry"&&C.retry){const r=C.retry;C.retry=null;sendAnswer("",r)}
 });
 if(!standalone()){const b=$("#inst");b.classList.remove("hide");b.dataset.act="inst"}
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").then(()=>navigator.serviceWorker.ready).then(()=>{if(standalone())setTimeout(async()=>{try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist();for(let i=0;i<12;i++)await fetch("audio/"+nvId()+"-n-"+i+".mp3").then(r=>r.arrayBuffer())}catch(e){}},8000)}).catch(()=>{});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").then(()=>navigator.serviceWorker.ready).then(()=>{if(standalone())setTimeout(async()=>{try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist();for(let i=0;i<15;i++)await fetch("audio/"+nvId()+"-n-"+i+".mp3").then(r=>r.arrayBuffer())}catch(e){}},8000)}).catch(()=>{});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)verCheck()});setTimeout(verCheck,300);
+/* ================= LỘ TRÌNH: mỗi buổi 4 phần, làm theo thứ tự, cuối buổi nói với coach ================= */
+const BUOI=[{"q":[["What is your next deadline at work?","Hạn chót sắp tới ở chỗ làm của bạn là gì?","My next deadline is…"],["What do you usually submit at the end of the month?","Cuối tháng bạn thường nộp gì?","I usually submit…"],["How do you schedule your day?","Bạn lên lịch cho một ngày thế nào?","I schedule… in the morning"],["Have you ever postponed a trip? What happened?","Bạn đã bao giờ hoãn một chuyến đi chưa? Chuyện thế nào?","Yes, I postponed… because…"]],"st":[["What did the supervisor ask for?",["The event plan","A meeting room","A day off","A new schedule"],"“asked us to submit the event plan”: quản lý nhờ nộp kế hoạch sự kiện."],["What happened to the event?",["It was postponed.","It was held on Friday.","It was moved online.","It was very busy."],"“we had to postpone the event”: sự kiện bị hoãn."]]},{"q":[["What part of your job is repetitive?","Phần nào trong công việc của bạn bị lặp đi lặp lại?","… is repetitive"],["What is your supervisor like?","Quản lý của bạn là người thế nào?","My supervisor is…"],["Who approves your ideas at work?","Ai là người duyệt ý tưởng của bạn ở chỗ làm?","… approves my ideas"],["What was the last task your boss assigned to you?","Việc gần nhất sếp giao cho bạn là gì?","My boss assigned me…"]],"st":[["What was the repetitive work?",["Typing names into a file","Calling customers","Cleaning the office","Writing emails"],"“Typing names into a file is repetitive work.”"],["What did the supervisor do in the end?",["She gave the speaker a new project.","She refused the idea.","She typed the names herself.","She left the company."],"“she assigned me a more interesting project”: giao một dự án khác. assign = give (a task)."]]},{"q":[["Tell me about one colleague you like.","Kể mình nghe về một đồng nghiệp bạn quý.","I have a colleague who…"],["What files do you often attach to your emails?","Bạn hay đính kèm file gì vào email?","I often attach…"],["What was on the agenda of your last meeting?","Chương trình cuộc họp gần nhất của bạn có gì?","The agenda was about…"],["What event would you like to attend this year?","Năm nay bạn muốn tham dự sự kiện nào?","I'd like to attend…"]],"st":[["Why did the speaker send an email?",["To share the agenda","To cancel the meeting","To ask for a day off","To book a bus ticket"],"“attached the agenda to an email and sent it to her”: gửi chương trình họp."],["Where did the colleague read the agenda?",["On the bus","At the office","At home","In the meeting"],"“She read it on the bus.”"]]},{"q":[["Have you ever been to a conference?","Bạn đã từng dự hội nghị nào chưa?","Yes, I went to a conference about…"],["What makes a good venue for a school event?","Địa điểm thế nào là tốt cho một sự kiện của trường?","A good venue has…"],["How do people register for your events?","Mọi người đăng ký sự kiện của bên bạn bằng cách nào?","They can register…"],["What gifts can we give to the participants?","Mình có thể tặng quà gì cho người tham gia?","We can give the participants…"]],"st":[["Where was the conference held?",["At a hotel near the beach","At a school","At a coffee shop","At an office building"],"“The venue was a small hotel near the beach.” venue = nơi tổ chức (was held)."],["What did every participant receive?",["A notebook and a coffee","A certificate","A free room","A new book"],"“Every participant got a notebook, a coffee…”. got = received."]]},{"q":[["When did you last reschedule a plan?","Lần gần nhất bạn dời một kế hoạch là khi nào?","I rescheduled… last…"],["Who usually takes the minutes in your meetings?","Ai thường ghi biên bản trong các cuộc họp của bạn?","… usually takes the minutes"],["How do you feel before a presentation?","Bạn thấy thế nào trước khi thuyết trình?","Before a presentation, I feel…"],["How do you confirm a meeting with someone?","Bạn xác nhận lịch hẹn với người khác bằng cách nào?","I confirm it by…"]],"st":[["What did the client want?",["A different time","A lower price","A longer presentation","A copy of the minutes"],"“the client asked to reschedule”: khách muốn đổi giờ."],["What did Minh do?",["He took notes at the meeting.","He gave the presentation.","He sent an email.","He called the client."],"“Minh took the minutes”: ghi biên bản. take the minutes = take notes at a meeting."]]},{"q":[["How can an applicant make a good first impression?","Người nộp đơn làm sao để tạo ấn tượng đầu tốt?","An applicant should…"],["What kind of candidate would you choose for your team?","Bạn sẽ chọn ứng viên thế nào cho nhóm mình?","I would choose a candidate who…"],["Which qualification would you like to get next?","Bạn muốn lấy bằng cấp nào tiếp theo?","I'd like to get…"],["What position would you like to have in five years?","Năm năm nữa bạn muốn ở vị trí nào?","I'd like to have the position of…"]],"st":[["What did one candidate not have?",["A teaching qualification","Any experience with children","A demo lesson","An interview time"],"“One candidate had no teaching qualification.”"],["What did the children think of her lesson?",["They enjoyed it.","They were bored.","They did not understand it.","They thought it was too long."],"Bọn trẻ hỏi mai chị có quay lại không, nghĩa là rất thích. Đây là câu suy luận."]]},{"q":[["What is the best thing on your resume?","Điều nổi bật nhất trong CV của bạn là gì?","The best thing on my resume is…"],["Why should a company hire you?","Vì sao công ty nên tuyển bạn?","They should hire me because…"],["What should people do to get promoted?","Muốn được thăng chức thì nên làm gì?","To get promoted, they should…"],["What makes an employee happy at work?","Điều gì làm nhân viên vui ở chỗ làm?","An employee is happy when…"]],"st":[["When was Lan hired?",["On Wednesday","On Sunday night","One year later","On Monday morning"],"“The company hired her on Wednesday.” Sunday night là lúc gửi CV."],["What happened to Lan after one year?",["She became a manager.","She changed companies.","She sent her resume again.","She lost her job."],"“they promoted her to manager” = trở thành quản lý."]]},{"q":[["What benefits are important to you in a job?","Với bạn, phúc lợi nào quan trọng khi đi làm?","The most important benefit is…"],["Tell me about your work experience.","Kể mình nghe về kinh nghiệm làm việc của bạn.","I have… years of experience in…"],["What would you like to launch this year?","Năm nay bạn muốn ra mắt điều gì?","I'd like to launch…"],["What was your favorite campaign, and why?","Chiến dịch bạn thích nhất là gì, vì sao?","My favorite campaign was… because…"]],"st":[["What was the speaker's problem at first?",["No experience with video","No money for the campaign","No time in June","No people to help"],"“I had no experience in video, but I said yes.”"],["What was the biggest benefit for the speaker?",["Feeling more confident","Earning more money","Meeting famous people","Getting a new camera"],"“I was not afraid anymore” = tự tin hơn. Đáp án nói lại bằng cách khác (paraphrase)."]]},{"q":[["Where do you advertise your school?","Bạn quảng cáo trường ở đâu?","We advertise on…"],["How do you talk to a difficult customer?","Bạn nói chuyện với khách khó tính thế nào?","I listen to the customer and…"],["What questions would you put in a survey for parents?","Bạn sẽ hỏi gì trong khảo sát dành cho phụ huynh?","In the survey, I would ask…"],["How can a small cafe increase its revenue?","Một quán cà phê nhỏ làm sao tăng doanh thu?","It can increase its revenue by…"]],"st":[["What did the cafe owner give to customers?",["A short survey","A free drink","A new menu","A discount card"],"“gave every customer a short survey instead”."],["What was the result after three months?",["The cafe earned twice as much.","The cafe closed.","The owner bought another cafe.","The prices went down."],"“her revenue doubled” = kiếm được gấp đôi (twice as much)."]]},{"q":[["Who is your biggest competitor, and what do they do well?","Đối thủ lớn nhất của bạn là ai, họ làm tốt điều gì?","Our biggest competitor is… They…"],["Do discounts always work? Why or why not?","Giảm giá có luôn hiệu quả không? Vì sao?","I think a discount works when…"],["Who is the target audience of your content?","Nội dung của bạn nhắm tới ai?","Our target audience is…"],["How do you feel when people give you feedback?","Bạn thấy sao khi người khác góp ý cho bạn?","When I get feedback, I feel…"]],"st":[["What did the competitor do?",["It offered lower prices.","It improved its service.","It asked for feedback.","It closed a store."],"“Our competitor offered a big discount” = bán giá thấp hơn."],["What did the target customers want?",["Better service","A cheaper product","A bigger store","More discounts"],"“they wanted better service, not a cheaper product”. Bẫy: cheaper có nhắc trong bài nhưng bị phủ định."]]},{"q":[["What information should be on an invoice?","Trên hóa đơn cần có thông tin gì?","An invoice should have…"],["How do you plan your monthly budget?","Bạn lên ngân sách hàng tháng thế nào?","I plan my budget by…"],["What is your biggest expense every month?","Khoản chi lớn nhất hàng tháng của bạn là gì?","My biggest expense is…"],["What costs does your company reimburse?","Công ty bạn hoàn lại những chi phí nào?","My company reimburses…"]],"st":[["What did the speaker pay for?",["A taxi","A hotel room","A flight","A dinner"],"“I paid for a taxi during a work trip.”"],["What happened the next day?",["The speaker got the money back.","The invoice was lost.","The budget was cut.","The trip was canceled."],"“they reimbursed me the next day” = được trả lại tiền."]]},{"q":[["What was the last big thing you purchased?","Món lớn gần nhất bạn mua là gì?","The last big thing I purchased was…"],["How do you choose a good supplier?","Bạn chọn nhà cung cấp tốt bằng cách nào?","I choose a supplier that…"],["Why should we ask for an estimate first?","Vì sao nên xin báo giá trước?","We should ask for an estimate because…"],["Which payment method do you use most often?","Bạn hay dùng cách thanh toán nào nhất?","For payment, I usually use…"]],"st":[["What did they want to buy?",["Chairs","Tables","Computers","Paper"],"“We wanted to purchase forty new chairs.”"],["Why did they choose the second supplier?",["It was cheaper and let them pay in two parts.","It delivered faster.","It was closer to the office.","It gave them free chairs."],"“cheaper and accepted payment in two parts”."]]},{"q":[["What do you usually order when you eat out?","Đi ăn ngoài bạn hay gọi món gì?","I usually order…"],["Do you keep your receipts? Why or why not?","Bạn có giữ biên lai không? Vì sao?","I keep my receipts because…"],["What would be on your itinerary for a weekend trip?","Lịch trình một chuyến đi cuối tuần của bạn có gì?","On my itinerary, I would have…"],["Tell me about a time you made a reservation.","Kể về một lần bạn đặt chỗ trước.","I made a reservation at…"]],"st":[["What did the speaker print before the trip?",["The itinerary and the hotel reservation","The receipt and the menu","The bus tickets","A map of the city"],"“I printed the itinerary and the hotel reservation.”"],["Why did nobody believe the price?",["The speaker lost the receipt.","The food was free.","The hotel was full.","The team did not eat lunch."],"“Then I lost the receipt, and nobody believed the price.”"]]},{"q":[["What time do you like to depart for a trip?","Bạn thích khởi hành lúc mấy giờ khi đi chơi?","I like to depart at…"],["What do you do when your flight has a long delay?","Bạn làm gì khi chuyến bay bị trễ lâu?","When there is a delay, I…"],["What kind of accommodation do you prefer?","Bạn thích kiểu chỗ ở nào?","I prefer accommodation that…"],["What do you always put in your luggage?","Bạn luôn bỏ gì vào hành lý?","In my luggage, I always have…"]],"st":[["What caused the delay?",["The rain","The traffic","A broken bus","A lost bag"],"“the rain caused a long delay”."],["Where did the group sleep?",["In the hotel lobby","On the bus","At another hotel","At the airport"],"“We slept in the lobby, next to our luggage.”"]]},{"q":[["What is your dream destination?","Điểm đến trong mơ của bạn là đâu?","My dream destination is…"],["How much is the bus fare from your city to Da Lat?","Vé xe từ chỗ bạn đi Đà Lạt bao nhiêu?","The fare is about…"],["What do you do after you check in at a hotel?","Nhận phòng khách sạn xong bạn làm gì?","After I check in, I…"],["When are you available for a call this week?","Tuần này lúc nào bạn rảnh để gọi?","I'm available on…"]],"st":[["Why did the group have to wait?",["They arrived too early.","The bus was late.","The hotel was closed.","They lost their tickets."],"“We arrived too early to check in.”"],["What could they see from the room?",["Pine trees","The beach","A lake","The bus station"],"“it had a view of the pine trees”."]]},{"q":[["What is the most common inquiry you get from parents?","Phụ huynh hay hỏi bạn điều gì nhất?","The most common inquiry is about…"],["How do you answer a complaint?","Bạn trả lời một lời phàn nàn thế nào?","When I get a complaint, I…"],["Have you ever asked for a refund?","Bạn đã bao giờ xin hoàn tiền chưa?","Yes, I asked for a refund because…"],["What old thing would you like to replace?","Bạn muốn thay món đồ cũ nào?","I'd like to replace my…"]],"st":[["What was wrong with the bag?",["It was broken.","It was too small.","It was the wrong color.","It arrived late."],"“The customer's new bag was broken.”"],["What did the customer want?",["A new bag","Her money back","A discount","An apology"],"“she only wanted us to replace it”: đổi cái mới. Bẫy: refund được đề nghị nhưng khách không lấy."]]},{"q":[["When was the last time you apologized to someone?","Lần gần nhất bạn xin lỗi ai đó là khi nào?","I apologized to… because…"],["What should a shop do after causing an inconvenience?","Cửa hàng nên làm gì sau khi gây bất tiện?","After causing an inconvenience, a shop should…"],["Why is a long warranty important?","Vì sao bảo hành dài lại quan trọng?","A long warranty is important because…"],["How quickly do you respond to messages?","Bạn trả lời tin nhắn nhanh cỡ nào?","I usually respond within…"]],"st":[["Why was the repair free?",["The laptop was under warranty.","The shop was new.","The speaker was a friend.","The problem was very small."],"“it was still under warranty”: còn bảo hành."],["How long did the shop take to answer?",["One hour","One day","One week","Ten minutes"],"“The shop responded in one hour.” respond = answer."]]},{"q":[["Which policy at your office do you like?","Bạn thích chính sách nào ở chỗ làm?","I like the policy about…"],["Are you satisfied with your progress in English?","Bạn có hài lòng với tiến bộ tiếng Anh của mình không?","I'm satisfied with… but…"],["What is the most effective way to learn new words?","Cách học từ mới hiệu quả nhất là gì?","The most effective way is…"],["What should be mandatory at every school?","Điều gì nên là bắt buộc ở mọi trường học?","I think… should be mandatory"]],"st":[["What must all staff do?",["Take the safety training","Work on Monday night","Write a new policy","Arrive twenty minutes early"],"“The safety training is now mandatory for all staff.” mandatory = phải làm."],["How long was the training?",["Twenty minutes","One day","One hour","A whole week"],"“it only took twenty minutes”."]]},{"q":[["If you could plan a renovation, which room would you change?","Nếu được cải tạo, bạn sẽ sửa phòng nào?","I would start the renovation in…"],["What would you do if your office closed temporarily?","Nếu văn phòng tạm đóng cửa bạn sẽ làm gì?","If it closed temporarily, I would…"],["Which facility at your school do students like most?","Học sinh thích cơ sở vật chất nào nhất ở trường bạn?","The facility they like most is…"],["What needs regular maintenance in your home?","Trong nhà bạn, thứ gì cần bảo trì thường xuyên?","… needs regular maintenance"]],"st":[["Why is the library closed?",["It is being renovated.","It has no staff.","It is a holiday.","It moved to another city."],"“temporarily closed for renovation” = đang được cải tạo."],["What will happen next month?",["Students will use the new library.","The library will close.","The team will start working.","The school will move."],"Tháng sau học sinh có cơ sở đẹp nhất, nghĩa là thư viện mở lại."]]},{"q":[["How do you notify parents about a school event?","Bạn báo cho phụ huynh về sự kiện của trường bằng cách nào?","I notify parents by…"],["What was your last email regarding?","Email gần nhất của bạn nói về việc gì?","I wrote an email regarding…"],["What do you always prepare in advance?","Bạn luôn chuẩn bị trước điều gì?","I always prepare… in advance"],["According to your friends, what are you good at?","Theo bạn bè bạn thì bạn giỏi việc gì?","According to my friends, I'm good at…"]],"st":[["What was the email about?",["A power cut","A team meeting","A new coffee shop","A late delivery"],"“an email regarding a power cut”. regarding = about."],["What did the team do after saving their work?",["They went out for coffee.","They went home.","They fixed the power.","They wrote an email."],"“we saved our work and went out for coffee”."]]}];
+Object.assign(SENT,{"What is your next deadline at work?":["wʌt ɪz jʊr ˈnekst ˈdedlaɪn æt ˈwɜːrk","Hạn chót sắp tới ở chỗ làm của bạn là gì?"],"What do you usually submit at the end of the month?":["wʌt ˈduː ju ˈjuːʒəwəli səbˈmɪt æt ði ˈend əv ðə ˈmʌnθ","Cuối tháng bạn thường nộp gì?"],"How do you schedule your day?":["haʊ ˈduː ju ˈskedʒuːl jʊr ˈdeɪ","Bạn lên lịch cho một ngày thế nào?"],"Have you ever postponed a trip? What happened?":["hæv ju ˈevər poʊstˈpoʊnd ə ˈtrɪp wʌt ˈhæpənd","Bạn đã bao giờ hoãn một chuyến đi chưa? Chuyện thế nào?"],"What part of your job is repetitive?":["wʌt ˈpɑːrt əv jʊr ˈdʒɑːb ɪz rɪˈpetətɪv","Phần nào trong công việc của bạn bị lặp đi lặp lại?"],"What is your supervisor like?":["wʌt ɪz jʊr ˈsuːpərvaɪzər ˈlaɪk","Quản lý của bạn là người thế nào?"],"Who approves your ideas at work?":["huː əˈpruːvz jʊr aɪˈdiːəz æt ˈwɜːrk","Ai là người duyệt ý tưởng của bạn ở chỗ làm?"],"What was the last task your boss assigned to you?":["wʌt wəz ðə ˈlæst ˈtæsk jʊr ˈbɔːs əˈsaɪnd tə ju","Việc gần nhất sếp giao cho bạn là gì?"],"Tell me about one colleague you like.":["ˈtel mi əˈbaʊt ˈwʌn ˈkɑːliːɡ ju ˈlaɪk","Kể mình nghe về một đồng nghiệp bạn quý."],"What files do you often attach to your emails?":["wʌt ˈfaɪlz ˈduː ju ˈɔːfən əˈtætʃ tə jʊr ˈiːmeɪlz","Bạn hay đính kèm file gì vào email?"],"What was on the agenda of your last meeting?":["wʌt wəz ɑːn ði əˈdʒendə əv jʊr ˈlæst ˈmiːtɪŋ","Chương trình cuộc họp gần nhất của bạn có gì?"],"What event would you like to attend this year?":["wʌt ɪˈvent wʊd ju ˈlaɪk tʊ əˈtend ðɪs ˈjɪr","Năm nay bạn muốn tham dự sự kiện nào?"],"Have you ever been to a conference?":["hæv ju ˈevər bɪn tə ə ˈkɑːnfərəns","Bạn đã từng dự hội nghị nào chưa?"],"What makes a good venue for a school event?":["wʌt meɪks ə ˈɡʊd ˈvenjuː fər ə ˈskuːl ɪˈvent","Địa điểm thế nào là tốt cho một sự kiện của trường?"],"How do people register for your events?":["haʊ ˈduː ˈpiːpəl ˈredʒɪstər fər jʊr ɪˈvents","Mọi người đăng ký sự kiện của bên bạn bằng cách nào?"],"What gifts can we give to the participants?":["wʌt ˈɡɪfts kæn wi ˈɡɪv tə ðə pɑːrˈtɪsɪpənts","Mình có thể tặng quà gì cho người tham gia?"],"When did you last reschedule a plan?":["wen ˈdɪd ju ˈlæst ˌriːˈskedʒuːl ə ˈplæn","Lần gần nhất bạn dời một kế hoạch là khi nào?"],"Who usually takes the minutes in your meetings?":["huː ˈjuːʒəwəli ˈteɪks ðə ˈmɪnɪts ɪn jʊr ˈmiːtɪŋz","Ai thường ghi biên bản trong các cuộc họp của bạn?"],"How do you feel before a presentation?":["haʊ ˈduː ju ˈfiːl bɪˈfɔːr ə ˌpreznˈteɪʃn","Bạn thấy thế nào trước khi thuyết trình?"],"How do you confirm a meeting with someone?":["haʊ ˈduː ju kənˈfɜːrm ə ˈmiːtɪŋ wɪð ˈsʌmwʌn","Bạn xác nhận lịch hẹn với người khác bằng cách nào?"],"How can an applicant make a good first impression?":["haʊ kæn ən ˈæplɪkənt meɪk ə ˈɡʊd ˈfɜːrst ɪmˈpreʃn","Người nộp đơn làm sao để tạo ấn tượng đầu tốt?"],"What kind of candidate would you choose for your team?":["wʌt ˈkaɪnd əv ˈkændɪdət wʊd ju ˈtʃuːz fər jʊr ˈtiːm","Bạn sẽ chọn ứng viên thế nào cho nhóm mình?"],"Which qualification would you like to get next?":["wɪtʃ ˌkwɑːlɪfɪˈkeɪʃn wʊd ju ˈlaɪk tə ɡet ˈnekst","Bạn muốn lấy bằng cấp nào tiếp theo?"],"What position would you like to have in five years?":["wʌt pəˈzɪʃn wʊd ju ˈlaɪk tə hæv ɪn ˈfaɪv ˈjɪrz","Năm năm nữa bạn muốn ở vị trí nào?"],"What is the best thing on your resume?":["wʌt ɪz ðə ˈbest ˈθɪŋ ɑːn jʊr ˈrezəmeɪ","Điều nổi bật nhất trong CV của bạn là gì?"],"Why should a company hire you?":["waɪ ʃʊd ə ˈkʌmpəni ˈhaɪər ju","Vì sao công ty nên tuyển bạn?"],"What should people do to get promoted?":["wʌt ʃʊd ˈpiːpəl ˈduː tə ɡet prəˈmoʊtɪd","Muốn được thăng chức thì nên làm gì?"],"What makes an employee happy at work?":["wʌt meɪks ən ɪmˈplɔɪiː ˈhæpi æt ˈwɜːrk","Điều gì làm nhân viên vui ở chỗ làm?"],"What benefits are important to you in a job?":["wʌt ˈbenɪfɪts ɑːr ɪmˈpɔːrtənt tə ju ɪn ə ˈdʒɑːb","Với bạn, phúc lợi nào quan trọng khi đi làm?"],"Tell me about your work experience.":["ˈtel mi əˈbaʊt jʊr ˈwɜːrk ɪkˈspɪriəns","Kể mình nghe về kinh nghiệm làm việc của bạn."],"What would you like to launch this year?":["wʌt wʊd ju ˈlaɪk tə ˈlɔːntʃ ðɪs ˈjɪr","Năm nay bạn muốn ra mắt điều gì?"],"What was your favorite campaign, and why?":["wʌt wəz jʊr ˈfeɪvərət kæmˈpeɪn ənd waɪ","Chiến dịch bạn thích nhất là gì, vì sao?"],"Where do you advertise your school?":["wer ˈduː ju ˈædvərtaɪz jʊr ˈskuːl","Bạn quảng cáo trường ở đâu?"],"How do you talk to a difficult customer?":["haʊ ˈduː ju ˈtɔːk tə ə ˈdɪfəkəlt ˈkʌstəmər","Bạn nói chuyện với khách khó tính thế nào?"],"What questions would you put in a survey for parents?":["wʌt ˈkwestʃnz wʊd ju pʊt ɪn ə ˈsɜːrveɪ fər ˈperənts","Bạn sẽ hỏi gì trong khảo sát dành cho phụ huynh?"],"How can a small cafe increase its revenue?":["haʊ kæn ə ˈsmɔːl kæˈfeɪ ɪnˈkriːs ɪts ˈrevənuː","Một quán cà phê nhỏ làm sao tăng doanh thu?"],"Who is your biggest competitor, and what do they do well?":["huː ɪz jʊr ˈbɪɡɪst kəmˈpetɪtər ənd wʌt ˈduː ðeɪ ˈduː ˈwel","Đối thủ lớn nhất của bạn là ai, họ làm tốt điều gì?"],"Do discounts always work? Why or why not?":["ˈduː ˈdɪskaʊnts ˈɔːlweɪz ˈwɜːrk ˈwaɪ ɔːr ˈwaɪ nɑːt","Giảm giá có luôn hiệu quả không? Vì sao?"],"Who is the target audience of your content?":["huː ɪz ðə ˈtɑːrɡɪt ˈɔːdiəns əv jʊr ˈkɑːntent","Nội dung của bạn nhắm tới ai?"],"How do you feel when people give you feedback?":["haʊ ˈduː ju ˈfiːl wen ˈpiːpəl ˈɡɪv ju ˈfiːdbæk","Bạn thấy sao khi người khác góp ý cho bạn?"],"What information should be on an invoice?":["wʌt ˌɪnfərˈmeɪʃn ʃʊd bi ɑːn ən ˈɪnvɔɪs","Trên hóa đơn cần có thông tin gì?"],"How do you plan your monthly budget?":["haʊ ˈduː ju ˈplæn jʊr ˈmʌnθli ˈbʌdʒɪt","Bạn lên ngân sách hàng tháng thế nào?"],"What is your biggest expense every month?":["wʌt ɪz jʊr ˈbɪɡɪst ɪkˈspens ˈevəri ˈmʌnθ","Khoản chi lớn nhất hàng tháng của bạn là gì?"],"What costs does your company reimburse?":["wʌt ˈkɔːsts ˈdʌz jʊr ˈkʌmpəni ˌriːɪmˈbɜːrs","Công ty bạn hoàn lại những chi phí nào?"],"What was the last big thing you purchased?":["wʌt wəz ðə ˈlæst ˈbɪɡ ˈθɪŋ ju ˈpɜːrtʃəst","Món lớn gần nhất bạn mua là gì?"],"How do you choose a good supplier?":["haʊ ˈduː ju ˈtʃuːz ə ˈɡʊd səˈplaɪər","Bạn chọn nhà cung cấp tốt bằng cách nào?"],"Why should we ask for an estimate first?":["waɪ ʃʊd wi ˈæsk fər ən ˈestɪmət ˈfɜːrst","Vì sao nên xin báo giá trước?"],"Which payment method do you use most often?":["wɪtʃ ˈpeɪmənt ˈmeθəd ˈduː ju ˈjuːz ˈmoʊst ˈɔːfən","Bạn hay dùng cách thanh toán nào nhất?"],"What do you usually order when you eat out?":["wʌt ˈduː ju ˈjuːʒəwəli ˈɔːrdər wen ju ˈiːt ˈaʊt","Đi ăn ngoài bạn hay gọi món gì?"],"Do you keep your receipts? Why or why not?":["ˈduː ju ˈkiːp jʊr rɪˈsiːts ˈwaɪ ɔːr ˈwaɪ nɑːt","Bạn có giữ biên lai không? Vì sao?"],"What would be on your itinerary for a weekend trip?":["wʌt wʊd bi ɑːn jʊr aɪˈtɪnəreri fər ə ˈwiːkend ˈtrɪp","Lịch trình một chuyến đi cuối tuần của bạn có gì?"],"Tell me about a time you made a reservation.":["ˈtel mi əˈbaʊt ə ˈtaɪm ju meɪd ə ˌrezərˈveɪʃn","Kể về một lần bạn đặt chỗ trước."],"What time do you like to depart for a trip?":["wʌt ˈtaɪm ˈduː ju ˈlaɪk tə dɪˈpɑːrt fər ə ˈtrɪp","Bạn thích khởi hành lúc mấy giờ khi đi chơi?"],"What do you do when your flight has a long delay?":["wʌt ˈduː ju ˈduː wen jʊr ˈflaɪt hæz ə ˈlɔːŋ dɪˈleɪ","Bạn làm gì khi chuyến bay bị trễ lâu?"],"What kind of accommodation do you prefer?":["wʌt ˈkaɪnd əv əˌkɑːməˈdeɪʃn ˈduː ju prɪˈfɜːr","Bạn thích kiểu chỗ ở nào?"],"What do you always put in your luggage?":["wʌt ˈduː ju ˈɔːlweɪz pʊt ɪn jʊr ˈlʌɡɪdʒ","Bạn luôn bỏ gì vào hành lý?"],"What is your dream destination?":["wʌt ɪz jʊr ˈdriːm ˌdestɪˈneɪʃn","Điểm đến trong mơ của bạn là đâu?"],"How much is the bus fare from your city to Da Lat?":["haʊ ˈmʌtʃ ɪz ðə ˈbʌs fer frʌm jʊr ˈsɪti tə dɑː ˈlæt","Vé xe từ chỗ bạn đi Đà Lạt bao nhiêu?"],"What do you do after you check in at a hotel?":["wʌt ˈduː ju ˈduː ˈæftər ju ˈtʃek ɪn æt ə hoʊˈtel","Nhận phòng khách sạn xong bạn làm gì?"],"When are you available for a call this week?":["wen ɑːr ju əˈveɪləbl fər ə ˈkɔːl ðɪs ˈwiːk","Tuần này lúc nào bạn rảnh để gọi?"],"What is the most common inquiry you get from parents?":["wʌt ɪz ðə ˈmoʊst ˈkɑːmən ɪnˈkwaɪəri ju ɡet frʌm ˈperənts","Phụ huynh hay hỏi bạn điều gì nhất?"],"How do you answer a complaint?":["haʊ ˈduː ju ˈænsər ə kəmˈpleɪnt","Bạn trả lời một lời phàn nàn thế nào?"],"Have you ever asked for a refund?":["hæv ju ˈevər ˈæskt fər ə ˈriːfʌnd","Bạn đã bao giờ xin hoàn tiền chưa?"],"What old thing would you like to replace?":["wʌt ˈoʊld ˈθɪŋ wʊd ju ˈlaɪk tə rɪˈpleɪs","Bạn muốn thay món đồ cũ nào?"],"When was the last time you apologized to someone?":["wen wəz ðə ˈlæst ˈtaɪm ju əˈpɑːlədʒaɪzd tə ˈsʌmwʌn","Lần gần nhất bạn xin lỗi ai đó là khi nào?"],"What should a shop do after causing an inconvenience?":["wʌt ʃʊd ə ˈʃɑːp ˈduː ˈæftər ˈkɔːzɪŋ ən ˌɪnkənˈviːniəns","Cửa hàng nên làm gì sau khi gây bất tiện?"],"Why is a long warranty important?":["waɪ ɪz ə ˈlɔːŋ ˈwɔːrənti ɪmˈpɔːrtənt","Vì sao bảo hành dài lại quan trọng?"],"How quickly do you respond to messages?":["haʊ ˈkwɪkli ˈduː ju rɪˈspɑːnd tə ˈmesɪdʒɪz","Bạn trả lời tin nhắn nhanh cỡ nào?"],"Which policy at your office do you like?":["wɪtʃ ˈpɑːləsi æt jʊr ˈɔːfəs ˈduː ju ˈlaɪk","Bạn thích chính sách nào ở chỗ làm?"],"Are you satisfied with your progress in English?":["ɑːr ju ˈsætɪsfaɪd wɪð jʊr ˈprɑːɡrəs ɪn ˈɪŋɡlɪʃ","Bạn có hài lòng với tiến bộ tiếng Anh của mình không?"],"What is the most effective way to learn new words?":["wʌt ɪz ðə ˈmoʊst ɪˈfektɪv ˈweɪ tə ˈlɜːrn ˈnuː ˈwɜːrdz","Cách học từ mới hiệu quả nhất là gì?"],"What should be mandatory at every school?":["wʌt ʃʊd bi ˈmændətɔːri æt ˈevəri ˈskuːl","Điều gì nên là bắt buộc ở mọi trường học?"],"If you could plan a renovation, which room would you change?":["ɪf ju kʊd ˈplæn ə ˌrenəˈveɪʃn wɪtʃ ˈruːm wʊd ju ˈtʃeɪndʒ","Nếu được cải tạo, bạn sẽ sửa phòng nào?"],"What would you do if your office closed temporarily?":["wʌt wʊd ju ˈduː ɪf jʊr ˈɔːfəs ˈkloʊzd ˌtempəˈrerəli","Nếu văn phòng tạm đóng cửa bạn sẽ làm gì?"],"Which facility at your school do students like most?":["wɪtʃ fəˈsɪləti æt jʊr ˈskuːl ˈduː ˈstuːdənts ˈlaɪk ˈmoʊst","Học sinh thích cơ sở vật chất nào nhất ở trường bạn?"],"What needs regular maintenance in your home?":["wʌt ˈniːdz ˈreɡjələr ˈmeɪntənəns ɪn jʊr ˈhoʊm","Trong nhà bạn, thứ gì cần bảo trì thường xuyên?"],"How do you notify parents about a school event?":["haʊ ˈduː ju ˈnoʊtɪfaɪ ˈperənts əˈbaʊt ə ˈskuːl ɪˈvent","Bạn báo cho phụ huynh về sự kiện của trường bằng cách nào?"],"What was your last email regarding?":["wʌt wəz jʊr ˈlæst ˈiːmeɪl rɪˈɡɑːrdɪŋ","Email gần nhất của bạn nói về việc gì?"],"What do you always prepare in advance?":["wʌt ˈduː ju ˈɔːlweɪz prɪˈper ɪn ədˈvæns","Bạn luôn chuẩn bị trước điều gì?"],"According to your friends, what are you good at?":["əˈkɔːrdɪŋ tə jʊr ˈfrendz wʌt ɑːr ju ˈɡʊd æt","Theo bạn bè bạn thì bạn giỏi việc gì?"]});
+const NB=BUOI.length,PK=["w","l","r","s"],PN={w:["Từ vựng","card","#a8495f"],l:["Nghe","ear","#7d5fa8"],r:["Reading","book","#b8692f"],s:["Nói với coach","mic","#54793f"]};
+const TALK=4; /* số câu trả lời để xong phần nói */
+/* bài Reading của từng buổi: đoạn văn đặt ở buổi cùng chủ đề, buổi 10 và 20 ôn lỗi sai, còn lại chia đều câu Part 5; không lặp lại câu nào */
+const RPASS={5:"p6-2",9:"p7-3",12:"p7-2",15:"p7-1",19:"p6-1"},RREV=[10,20];
+const RP5=(()=>{const o={};let i=0;for(let n=1;n<=NB;n++)if(!RPASS[n]&&!RREV.includes(n)){o[n]=P5.slice(i,i+2);i+=2}return o})();
+const DOW=["Chủ Nhật","Thứ 2","Thứ 3","Thứ 4","Thứ 5","Thứ 6","Thứ 7"];
+const dayN=k=>DOW[pd(k).getDay()]+", "+pd(k).getDate()+" Thg "+(pd(k).getMonth()+1);
+const pln=()=>{const p=S.plan||(S.plan={});if(!Array.isArray(p.on)||!p.on.length)p.on=[1,2,3,4,5];if(!p.ses)p.ses={};return p};
+const ses=n=>pln().ses[n]||{p:{},sk:{}};
+const pDone=(n,k)=>!!ses(n).p[k],pSkip=(n,k)=>!pDone(n,k)&&!!ses(n).sk[k];
+const pOver=(n,k)=>pDone(n,k)||pSkip(n,k);
+const nDone=n=>PK.filter(k=>pDone(n,k)).length;
+const fin=n=>PK.every(k=>pOver(n,k));
+const nextPart=n=>PK.find(k=>!pOver(n,k));
+const curN=()=>{let n=1;while(fin(n))n++;return n};
+const isReview=n=>n>NB;
+const sWords=n=>W.slice((n-1)*4,n*4).map(w=>w[0]);
+const weak=c=>{const l=W.filter(w=>wst(w[0]).b>0).sort((a,b)=>wst(a[0]).b-wst(b[0]).b||(wst(a[0]).due<wst(b[0]).due?-1:1)).map(w=>w[0]);return(l.length>=c?l:W.map(w=>w[0])).slice(0,c)};
+const talkWords=n=>isReview(n)?weak(4):sWords(n);
+const sTopics=n=>[...new Set(sWords(n).map(w=>TOPICS.find(t=>t[0]===WM[w][5])[1]))];
+const sName=n=>isReview(n)?"Ôn tập":sTopics(n).join(" · ");
+const studyDay=(k,on)=>{for(let i=0;i<8&&!on.includes(pd(k).getDay());i++)k=addD(k,1);return k};
+/* buổi chưa học luôn tính từ hôm nay: nghỉ ngày nào thì cả lịch lùi, không dồn bài */
+function sched(to){
+ const on=pln().on,c=curN(),out=[];const last=c>1?ses(c-1).done:"";
+ let k=studyDay(last&&last>=today()&&!PK.some(x=>pOver(c,x))?addD(today(),1):today(),on);
+ for(let n=1;n<=Math.max(to||NB,c);n++){if(n<c)out.push({n,done:true,date:ses(n).done||today()});else{out.push({n,done:false,cur:n===c,date:k});k=studyDay(addD(k,1),on)}}
+ return out;
+}
+function mark(n,k,skip){
+ const p=pln();const s=p.ses[n]||(p.ses[n]={p:{},sk:{}});if(skip){if(!s.p[k])s.sk[k]=1}else{s.p[k]=1;delete s.sk[k]}
+ if(fin(n)&&!s.done)s.done=today();save();
+}
+const wrongIds=()=>{const m=allQ();return Object.keys(S.ans).filter(id=>m[id]&&!S.ans[id].c)};
+function rPlan(n){ /* câu của phần Reading */
+ if(isReview(n)){const w=wrongIds();return{fresh:[],old:w.slice(0,5),t:w.length?"Làm lại "+Math.min(5,w.length)+" câu từng sai":G.key?"5 câu Part 5 mới do AI soạn":"5 câu Part 5 làm lâu nhất"}}
+ if(RREV.includes(n)){const w=wrongIds();return{fresh:[],old:w.slice(0,6),t:"Ôn lỗi sai: "+(w.length?Math.min(6,w.length)+" câu":"làm lại 4 câu cũ")}}
+ const ps=P6.concat(P7).find(p=>p.id===RPASS[n]),fresh=ps?ps.qs.map(q=>q.id):RP5[n].map(q=>q.id),old=wrongIds().filter(x=>!fresh.includes(x)).slice(0,ps?0:3);
+ return{fresh,old,t:ps?(ps.id.startsWith("p6")?"Part 6":"Part 7")+": 1 bài đọc, 4 câu":"Part 5: 2 câu mới"+(old.length?" + "+old.length+" câu từng sai":"")};
+}
+const pText=(n,k)=>k==="w"?(isReview(n)?"Ôn các từ đến hạn và từ còn yếu":"4 từ: "+sWords(n).join(", ")):k==="l"?(isReview(n)?"Nghe và xếp lại 6 câu":"1 đoạn ngắn, 2 câu hỏi, rồi nghe xếp câu"):k==="r"?rPlan(n).t:isReview(n)?CTOP[n%CTOP.length].vi:"Trả lời 4 câu hỏi, dùng đúng 4 từ vừa học";
+
+/* ---- chạy từng phần ---- */
+const qStep=(q,x)=>({t:"q",q,ord:shuf([0,1,2,3]),a:q.a||0,...x});
+function openPart(n,k,steps,srs){openLesson("ses",steps,srs);L.ses={n,k};render()}
+async function runPart(n,k){
+ const again=pDone(n,k);
+ if(k==="w"){
+  const nw=isReview(n)?[]:sWords(n),due=dueList().filter(w=>!nw.includes(w)).slice(0,isReview(n)?10:6);
+  if(isReview(n)&&due.length<6)weak(10).forEach(w=>{if(due.length<8&&!due.includes(w))due.push(w)});
+  const st=due.map(w=>step(["lis","cloze","build","type"][Math.min(3,Math.max(0,wst(w).b-1))],w));
+  if(due.length>=4)st.push(mkMatch(due.slice(0,4)));
+  nw.forEach((w,i)=>{st.push(step("meet",w));if(i%2)nw.slice(i-1,i+1).forEach(q=>st.push(step("lis",q)))});
+  if(nw.length)st.push(mkMatch(nw));
+  openPart(n,k,st.concat(shuf(nw).map(w=>step("cloze",w)),shuf(nw).map(w=>step("type",w))),!again);
+ }else if(k==="l"){
+  if(isReview(n)){const pool=weak(20).map(w=>WM[w][4]).filter(okLen);openPart(n,k,pickN(pool,6).map(en=>({t:"build",...mkBuild(en)})),false);return}
+  const ws=sWords(n),au=STORY[n-1],b=BUOI[n-1].st.map((x,i)=>qStep({q:x[0],opts:x[1],a:0,why:x[2]},{au:au[0],avi:au[1],first:!i}));
+  const s=ws.map(w=>WM[w][4]).concat(RFX.filter(r=>ws.includes(r[1])).map(r=>r[2])).filter(okLen).slice(0,4);
+  openPart(n,k,b.concat(s.map(en=>({t:"build",...mkBuild(en)}))),false);
+ }else if(k==="r"){
+  let{fresh,old}=rPlan(n),ids=fresh.concat(old);
+  if(!ids.length){
+   if(isReview(n)&&G.key&&!R.gen){toast("AI đang soạn 5 câu mới, đợi chút nhé.");const was=(S.ai||[]).length;await gen("p5");ids=S.ai.filter(x=>x.kind==="p5").slice(-5).map(x=>x.id);if(S.ai.length===was&&was<80)ids=[]}
+   if(!ids.length)ids=P5.filter(q=>S.ans[q.id]).sort((a,b)=>S.ans[a.id].t<S.ans[b.id].t?-1:1).slice(0,isReview(n)?5:4).map(q=>q.id);
+   if(!ids.length)ids=P5.slice(0,4).map(q=>q.id);
+  }
+  const m=allQ();openPart(n,k,ids.map(id=>qStep(m[id],{id,old:old.includes(id)})),false);
+ }else{
+  K.tab="coach";
+  if(!G.key){C.phase="pick";C.log=[];location.hash="#speak";render();return}
+  if(C.ses===n&&C.phase!=="pick"&&C.phase!=="end"){location.hash="#speak";return}
+  const ws=talkWords(n),base=isReview(n)?CTOP[n%CTOP.length]:null;
+  C.log=[];const go=()=>startCoach("talk",base?{...base,ses:n,tw:ws}:{id:"ses",vi:"Buổi "+n+" · "+sName(n),en:"everyday work and life, using today's TOEIC words: "+ws.join(", "),ses:n,tw:ws,open:(q=>[q[0],q[2]])(pickN(BUOI[n-1].q,1)[0])});
+  /* sang màn hình nói trước rồi mới hỏi, để câu hỏi không bị ngắt tiếng */
+  if(cur==="speak"){go();scrollTo(0,0)}else{C.phase="pick";location.hash="#speak";setTimeout(go,80)}
+ }
+}
+const okLen=s=>{const n=s.split(" ").length;return n>=4&&n<=10};
+/* ---- phần nói của buổi ---- */
+const wRe=w=>{const[a,...r]=w.split(" ");return new RegExp("\\b"+(r.length?a+"\\w* "+r.join(" "):a.replace(/(e|y)$/,""))+"\\w*","i")};
+const talkN=()=>C.log.filter(x=>x.who==="me"&&x.ans&&!x.text.startsWith("🎙")).length;
+const usedW=()=>{const t=C.log.filter(x=>x.who==="me"&&x.ans).map(x=>x.text).join(" ");return C.topic.tw.filter(w=>wRe(w).test(t))};
+/* hết lượt giọng AI thì hỏi bằng câu đã thu sẵn, ưu tiên câu của từ chưa dùng */
+const talkBank=()=>{const u=usedW(),asked=new Set(C.log.map(x=>x.text)),l=C.topic.id==="ses"?BUOI[C.ses-1].q.filter((q,i)=>!asked.has(q[0])&&!u.includes(C.topic.tw[i])).map(q=>q[0]):[];return l.length?l:QB.any.filter(q=>!asked.has(q))};
+const talkQs=()=>C.topic.id==="ses"?BUOI[C.ses-1].q:[];
+function talkPrompt(){const u=usedW(),left=C.topic.tw.filter(w=>!u.includes(w));
+ return `This talk closes today's lesson. The learner has just studied these target words: ${C.topic.tw.join(", ")}. ${left.length?"Not used by her yet: "+left.join(", ")+". Make the next question easy to answer with ONE of these not-used words, and name that word in next_hint, e.g. Thử dùng từ '"+left[0]+"'.":"She has used all of them, so just keep the conversation going."} When it stays natural, keep or add a target word in 'better'.${talkQs().length?" Sample questions in the right style: "+talkQs().map(q=>q[0]).join(" | "):""}`}
+function talkMark(){if(C.ses&&talkN()>=TALK&&!pDone(C.ses,"s"))mark(C.ses,"s")}
+function talkBar(){const u=usedW(),n=talkN();return `<div class="tbar"><div class="row"><b>Dùng từ vừa học</b><span class="small muted">${Math.min(n,TALK)}/${TALK} câu</span></div><div class="chips">${C.topic.tw.map(w=>`<button class="${u.includes(w)?"got":""}" data-act="say" data-t="${esc(w)}">${u.includes(w)?"✓ ":""}${esc(w)}<small>${esc(WM[w][3])}</small></button>`).join("")}</div>${n>=TALK?`<button class="pri" style="width:100%;margin-top:10px" data-act="c-end">Đủ ${TALK} câu rồi, xong buổi ${C.ses}</button>`:""}</div>`}
+const talkEnd=()=>pDone(C.ses,"s")?`<button class="pri" data-act="ses-home">Xong buổi ${C.ses} 🎉</button>`:`<p><b>Bạn mới nói ${talkN()}/${TALK} câu.</b> Nói đủ ${TALK} câu thì buổi học mới tính là xong.</p><div class="row"><button class="pri" data-act="ses-part" data-n="${C.ses}" data-k="s">Nói tiếp</button><button data-act="ses-home">Để sau</button></div>`;
+function talkCard(){const n=curN();return nextPart(n)==="s"?`<div class="card" style="max-width:820px;margin-bottom:14px"><span class="tag">Phần cuối của buổi ${n}</span><p style="margin:10px 0">${G.key?"Nói với coach bằng 4 từ vừa học: ":"Bật coach ở trên rồi nói với 4 từ vừa học: "}<b>${esc(talkWords(n).join(", "))}</b></p>${G.key?`<button class="chunk" data-act="ses-part" data-n="${n}" data-k="s">🎤 Nói phần của buổi ${n}</button>`:`<button data-act="ses-home">Về trang Hôm nay</button>`}</div>`:""}
+
+/* ---- câu hỏi trắc nghiệm trong bài học ---- */
+function qHTML(s,dn){
+ const q=s.q,blank=/-{4,}/.test(q.q),ps=q.pass;
+ const text=blank?`<p class="sen">${esc(q.q).replace(/-{4,}/,`<u>${dn?esc(q.opts[s.a]):"&nbsp;"}</u>`)}</p>`:`<p class="sen" style="font-size:20px">${esc(q.q)}</p>`;
+ return `${s.old?`<span class="tag">Câu từng sai, làm lại</span>`:""}${s.au?`${ears(s.au)}`:""}${ps?`<div class="passage pq"><b>${esc(ps.title)}</b>\n\n${esc(ps.text)}</div>`:""}${text}
+ <div class="opts">${s.ord.map((o,i)=>`<button class="opt ${dn?(o===s.a?"right":o===L.pick?"wrong":""):""}" data-act="l-q" data-o="${o}" ${dn?"disabled":""}><b>${"ABCD"[i]}</b><span>${esc(q.opts[o])}</span></button>`).join("")}</div>${s.au&&dn?`<div class="why"><b>Lời đoạn nghe</b><br>${esc(s.au)}<span class="mv">${esc(s.avi)}</span></div>`:""}`;
+}
+const qTitle=s=>s.au?"Nghe đoạn này rồi trả lời":s.q.pass?(s.q.pass.id.startsWith("p6")?"Chọn đáp án cho chỗ trống":"Đọc rồi trả lời"):"Chọn từ điền vào chỗ trống";
+const qWhy=s=>`${/-{4,}/.test(s.q.q)?`<span class="aw"><strong>${esc(fillQ(s.q))}</strong></span>${trHTML(fillQ(s.q))||(s.q.vi?`<span class="mv">${esc(s.q.vi)}</span>`:"")}<span class="sep"></span>`:""}<span class="mv">${esc(s.q.why)}</span>`;
+function partEnd(){ /* chân màn hình kết thúc một phần */
+ const{n,k}=L.ses,nx=nextPart(n);
+ return `<div class="ft">${nx?`<button class="chunk" data-act="ses-part" data-n="${n}" data-k="${nx}">Phần tiếp: ${PN[nx][0]}</button><div class="row" style="justify-content:center;margin-top:10px"><button data-act="ses-home">Nghỉ chút, học tiếp sau</button></div>`:`<button class="chunk" data-act="ses-home">Xong, về trang Hôm nay</button>`}</div>`;
+}
+
+/* ---- trang Hôm nay ---- */
+function sesCard(n,head){
+ const nx=nextPart(n),any=PK.some(k=>pOver(n,k));
+ return `<div class="scard"><div class="sh1"><span class="dog"></span><div><div class="small muted">${head}</div><h2>Buổi ${n}${isReview(n)?"":`<small>/${NB}</small>`}</h2><div>${esc(sName(n))}</div></div></div>
+ <button class="chunk" style="width:100%;margin-top:16px" data-act="ses-part" data-n="${n}" data-k="${nx}">${any?"Học tiếp: "+PN[nx][0]:"Bắt đầu buổi "+n}</button>
+ <ol class="parts">${PK.map((k,i)=>{const d=pDone(n,k),sk=pSkip(n,k),now=k===nx;
+  return `<li class="${d?"d":sk?"sk":now?"now":"lk"}" style="--c:${PN[k][2]}"><button data-act="ses-part" data-n="${n}" data-k="${k}"><i>${d?ic("ok",22):i+1}</i><span><b>${PN[k][0]}</b><small>${esc(pText(n,k))}</small></span><em>${d?"Xong":sk?"Đã bỏ qua":now?"Bây giờ":""}</em></button></li>`}).join("")}</ol>
+ ${any?`<button class="lnk" data-act="ses-skip" data-n="${n}" data-k="${nx}">Bỏ qua phần ${PN[nx][0]}</button>`:""}</div>`;
+}
+function vHome(){
+ const T=today(),n=curN(),list=sched(n+3),me=list.find(x=>x.n===n),left=diff(T,S.exam),on=pln().on;
+ const dn=n>1&&ses(n-1).done===T&&!PK.some(k=>pOver(n,k)),rest=!on.includes(pd(T).getDay());
+ const late=n>1&&!dn&&me.date===T&&studyDay(addD(ses(n-1).done,1),on)<T;
+ const main=dn?`<div class="scard ok"><div class="sh1"><span class="dog"></span><div><div class="small">${dayN(T)}</div><h2>Xong buổi ${n-1} rồi!</h2><div>Hôm nay vậy là đủ. Buổi ${n} vào <b>${dayN(me.date)}</b>.</div></div></div>
+  <p style="margin:14px 0 6px">Tối nay nhớ lại nghĩa của mấy từ này trước khi ngủ:</p><div class="chips">${talkWords(n-1).map(w=>`<button data-act="say" data-t="${esc(w)}">🔊 ${esc(w)}</button>`).join("")}</div>
+  <button style="width:100%;margin-top:14px" data-act="ses-part" data-n="${n}" data-k="w">Còn sức thì học trước buổi ${n}</button></div>`
+  :sesCard(n,dayN(T)+(rest?" · ngày nghỉ, học thêm nếu bạn thích":""));
+ return `<div class="wrap home"><div class="hbarx"><h1>${dn?"Giỏi lắm, Thanh!":"Hôm nay học gì?"}</h1><div class="row"><span class="pill"><b>${streak()}</b> ngày liên tiếp</span>${left>0?`<span class="pill"><b>${left}</b> ngày tới kỳ thi</span>`:""}</div></div>
+ ${vWelcome()}
+ ${late?`<p class="small muted" style="margin:0 0 10px">Mấy hôm nghỉ không bị dồn bài: cả lịch đã tự lùi, hôm nay bạn học tiếp buổi ${n}.</p>`:""}
+ ${main}
+ <h2 class="sh">Sắp tới</h2><div class="nexts">${list.filter(x=>x.n>n).slice(0,3).map(x=>`<div><span class="small muted">${dayN(x.date)}</span><b>Buổi ${x.n}</b><span class="small">${esc(isReview(x.n)?"Ôn tập":sWords(x.n).join(", "))}</span></div>`).join("")}</div>
+ <a class="lnk" href="#plan">Xem cả lộ trình</a></div>`;
+}
+
+/* ---- trang Lộ trình ---- */
+function vPlan(){
+ const c=curN(),l=sched(NB),dn=Math.min(NB,c-1),on=pln().on,left=diff(today(),S.exam),lastD=l[NB-1].date;
+ const g=[];l.forEach(x=>{const d=pd(x.date),t="Tháng "+(d.getMonth()+1)+" Năm "+d.getFullYear();if(!g.length||g[g.length-1].t!==t)g.push({t,l:[]});g[g.length-1].l.push(x)});
+ let slots=0;for(let i=0,k=lastD>today()?lastD:today();k<S.exam&&i<900;i++){k=addD(k,1);if(k<S.exam&&on.includes(pd(k).getDay()))slots++}
+ const card=x=>{const s=nDone(x.n);return `<button class="bc ${x.done?"done":x.cur?"cur":""}" data-act="ses-open" data-n="${x.n}"><span class="bt"><span class="bn">Buổi ${x.n}${x.done?" ✓":""}</span><span class="small">${x.done||x.n!==c?dayN(x.date):x.date===today()?"Hôm nay":dayN(x.date)}</span><span class="cup">🏆 ${s}/4</span></span>
+  <span class="bl">${PK.map(k=>`<span class="${pDone(x.n,k)?"y":pSkip(x.n,k)?"z":""}">${k==="w"?esc(sWords(x.n).join(", ")):k==="l"?"Nghe hiểu 1 đoạn, xếp câu":k==="r"?esc(RPASS[x.n]?rPlan(x.n).t:RREV.includes(x.n)?"Ôn lỗi sai Reading":"Part 5: 2 câu"):"Nói với coach bằng 4 từ này"}</span>`).join("")}</span>
+  <span class="bg">${sTopics(x.n).map(t=>`<em>${esc(t)}</em>`).join("")}</span>${x.done?`<span class="bd">Đã hoàn thành: ${dayN(x.date)}</span>`:""}</button>`};
+ return `<div class="wrap"><div class="view-head"><h1>Lộ trình</h1><p class="muted" style="margin:6px 0 0">Xong ${dn}/${NB} buổi${dn<NB?` · theo lịch này thì buổi ${NB} vào ${dayN(lastD)}`:""}</p></div>
+ <div class="bar" style="margin:12px 0 16px"><i style="width:${100*dn/NB}%"></i></div>
+ <div class="card" style="margin-bottom:8px"><b>Bạn học vào những ngày nào?</b><div class="chips dws" style="margin-top:10px">${[1,2,3,4,5,6,0].map(d=>`<button class="${on.includes(d)?"on":""}" aria-pressed="${on.includes(d)}" data-act="ses-day" data-d="${d}">${d?"T"+(d+1):"CN"}</button>`).join("")}</div><p class="small muted" style="margin:10px 0 0">Bỏ lỡ một ngày thì cả lịch tự lùi, không dồn bài.</p></div>
+ ${g.map(m=>`<h2 class="mth"><span>${m.t}</span></h2><div class="bgrid">${m.l.map(card).join("")}</div>`).join("")}
+ <h2 class="mth"><span>Từ buổi ${NB+1} tới ngày thi</span></h2>
+ <div class="cols"><div class="card"><h3 style="font-size:20px;margin-bottom:6px">Buổi ôn tập</h3><p style="margin:0">App đang có bài mới cho ${NB} buổi (${W.length} từ). Sau đó mỗi buổi là ôn từ yếu, làm lại câu sai hoặc làm câu mới do AI soạn, rồi nói với coach.</p>${c>NB?`<button class="pri" style="margin-top:12px" data-act="ses-home">Vào buổi ${c}</button>`:""}</div>
+ <div class="card"><h3 style="font-size:20px;margin-bottom:6px">🎯 Thi TOEIC ${vnd(S.exam)}</h3><p style="margin:0">Mục tiêu ${esc(S.target||"?")} điểm. ${left>0?`Còn ${left} ngày, sau buổi ${NB} còn khoảng ${slots} buổi theo lịch này.`:"Ngày thi đã qua, bạn đặt ngày mới nhé."}</p><a class="lnk" href="#progress">Đổi ngày thi, mục tiêu</a></div></div></div>`;
+}
+function sesModal(n){
+ if(isReview(n)){location.hash="#home";return}
+ const c=curN();modal(`<span class="tag">Buổi ${n}</span><h3 style="margin-top:8px">${esc(sName(n))}</h3>${sWords(n).map(w=>`<div class="rq"><b>${esc(w)}</b> ${sayBtn(w)} <span class="small muted">${esc(WM[w][3])}</span><div class="small">${esc(WM[w][4])} ${sayBtn(WM[w][4])}</div></div>`).join("")}<div class="row" style="margin-top:12px">${n===c?`<button class="pri" data-act="ses-home">Học buổi này</button>`:n<c?`<button class="pri" data-act="ses-part" data-n="${n}" data-k="s">Nói lại với coach</button>`:""}<button data-act="ai-help-x">Đóng</button></div>`);
+}
+/* ---- trang Luyện thêm ---- */
+function vMore(){
+ const due=dueList().length,wr=wrongIds().length;
+ const t=(a,i,b,s)=>`<button class="mt1" ${a}><span>${ic(i,28)}</span><span><b>${b}</b><small>${s}</small></span></button>`;
+ return `<div class="wrap"><div class="view-head"><h1>Luyện thêm</h1><p class="muted" style="margin:6px 0 0">Học xong buổi hôm nay rồi mà còn thời gian thì vào đây.</p></div>
+ <h2 class="sh">Nói</h2><div class="mgrid">${t('data-act="go-coach"',"mic","Nói chuyện với coach","Chọn chủ đề bạn thích")}${t('data-act="game" data-g="reflex"',"clock","Phản xạ 8 giây","Thấy tình huống, nói ngay tiếng Anh")}</div>
+ <h2 class="sh">Từ vựng</h2><div class="mgrid">${t('data-act="lesson"',"card","Ôn từ đã học",due?due+" từ đến hạn ôn":"Chưa có từ nào đến hạn")}${t('data-act="game" data-g="race"',"pair","Ghép cặp 60 giây","Kỷ lục: "+(S.mb||0)+" cặp")}${t('data-act="game" data-g="flash"',"card","Thẻ lật","Lật thẻ, tự chấm mức nhớ")}${t('data-act="go" data-h="words"',"book","Kho từ","Tra "+W.length+" từ, nghe câu ví dụ")}</div>
+ <h2 class="sh">Nghe và đọc</h2><div class="mgrid">${t('data-act="game" data-g="listen"',"ear","Nghe chép câu","6 câu, nghe rồi xếp lại")}${t('data-act="go" data-h="reading"',"book","Reading Part 5, 6, 7","Tự chọn câu, xem mẹo, tạo bài bằng AI")}${t('data-act="go-mis"',"book","Sửa lỗi sai",wr?wr+" câu cần làm lại":"Chưa có câu sai nào")}</div></div>`;
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,m=$("#aihelp");
+ if(a==="ses-part"){const n=+b.dataset.n,k=b.dataset.k,nx=nextPart(n);if(n===curN()&&!pOver(n,k)&&k!==nx){toast("Làm xong phần "+PN[nx][0]+" trước nhé.");return}if(m)m.remove();hush();L=null;runPart(n,k)}
+ else if(a==="ses-home"){if(m)m.remove();L=null;hush();C.phase="pick";C.log=[];C.ses=0;if(cur==="home")render();else location.hash="#home"}
+ else if(a==="ses-skip"){mark(+b.dataset.n,b.dataset.k,1);render()}
+ else if(a==="ses-open")sesModal(+b.dataset.n);
+ else if(a==="ses-day"){const p=pln(),d=+b.dataset.d;if(p.on.includes(d)){if(p.on.length<2){toast("Giữ lại ít nhất một ngày nhé.");return}p.on=p.on.filter(x=>x!==d)}else p.on=p.on.concat(d);save();const y=scrollY;render();scrollTo(0,y)}
+ else if(a==="go")location.hash="#"+b.dataset.h;
+ else if(a==="go-coach"){K.tab="coach";if(C.phase==="end"||C.ses){C.phase="pick";C.log=[];C.ses=0}location.hash="#speak"}
+ else if(a==="go-mis"){R.tab="mis";location.hash="#reading"}
+});
 /* ================= ROUTER ================= */
-const VIEWS={home:vHome,reading:vReading,words:vWords,speak:vSpeak,progress:vProgress};
+const VIEWS={plan:vPlan,more:vMore,home:vHome,reading:vReading,words:vWords,speak:vSpeak,progress:vProgress};
 let cur="home";
 function render(){
  const keep=document.activeElement&&document.activeElement.id;const val={};["rin","tin","wfind","gkey"].forEach(id=>{const e=document.getElementById(id);if(e)val[id]=e.value});
@@ -1805,7 +1914,7 @@ function render(){
  Object.entries(val).forEach(([id,v])=>{const e=document.getElementById(id);if(e&&id!=="wfind")e.value=v});
  if(keep){const e=document.getElementById(keep);if(e&&(e.tagName==="TEXTAREA"||e.tagName==="INPUT")){e.focus();if(e.setSelectionRange)try{e.setSelectionRange(e.value.length,e.value.length)}catch(x){}}}
  if(mic.input&&mic.input.id){const e=document.getElementById(mic.input.id);if(e)mic.input=e;const b=document.querySelector('.mic[data-for="'+mic.input.id+'"]');if(b)mic.btn=b}micUI();
- document.querySelectorAll("#tabs a").forEach(a=>a.classList.toggle("on",a.dataset.v===cur));
+ document.querySelectorAll("#tabs a").forEach(a=>a.classList.toggle("on",a.dataset.v===(L&&L.ses||cur==="speak"&&C.ses?"home":["reading","words","speak"].includes(cur)?"more":cur)));
  paintSH();
 }
 function route(){stopShadow();if(RC.on||RC.starting)recKill();const h=location.hash.slice(1);const was=cur;cur=VIEWS[h]?h:"home";if(cur==="home")HS.length=0;else if(cur!==was&&!hsBack)HS.push(was);hsBack=false;if(L&&cur!=="words"){if(L.tm)clearInterval(L.tm);L=null}if(!L)hush();render();window.scrollTo(0,0)}
@@ -1867,7 +1976,7 @@ document.addEventListener("click",e=>{
  else if(a==="saveset"){const sel=$("#f-voice");if(sel)S.voice=sel.value;const ex=$("#f-exam").value,st=$("#f-start").value;if(!ex||!st||diff(st,ex)<7){toast("Ngày thi phải sau ngày bắt đầu ít nhất 1 tuần.");return}
   S.exam=ex;S.start=st;S.cur=$("#f-cur").value.trim();S.target=$("#f-target").value.trim();save();toast("Đã lưu lộ trình");render()}
  else if(a==="reset1"){confirmReset=true;render()}else if(a==="reset0"){confirmReset=false;render()}
- else if(a==="reset2"){const keep={exam:S.exam,cur:S.cur,target:S.target};S=Object.assign(def(),keep);confirmReset=false;R.answered={};save();toast("Đã làm lại từ đầu");render()}
+ else if(a==="reset2"){const keep={exam:S.exam,cur:S.cur,target:S.target,plan:{on:pln().on,ses:{}}};S=Object.assign(def(),keep);confirmReset=false;R.answered={};save();toast("Đã làm lại từ đầu");render()}
 });
 aiState=G.key?"ok":"none";
 route();
