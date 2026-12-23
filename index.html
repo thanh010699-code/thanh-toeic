@@ -769,12 +769,13 @@ async function ask(prompt,tier,audio){
  let last=null,some=false;
  for(const m of GM){
   if((G.cool[m]||0)>Date.now())continue;
-  try{const j=await gPost(m,body,45000);return gJSON(gText(j))}
+  try{const j=await gPost(m,body,25000);return gJSON(gText(j))}
   catch(e){if(!e.code)e=gErr("bad",String(e.message));if(/^(key|net|loc|ref|off|pay)$/.test(e.code))throw e;if(e.code==="rate_limited"){G.cool[m]=Date.now()+60000;some=true}if(!last||/^http404$/.test(last.code)||last.code==="zero")last=e}
  }
  throw some?gErr("rate_limited",last&&last.message):last||gErr("rate_limited");
 }
-const aiErr=e=>{const c=e&&e.code;toast(c==="rate_limited"?"AI đã hết lượt miễn phí lúc này, thử lại sau ít phút nhé.":c==="none"?"Bạn cần bật AI ở mục Speaking trước.":KEY_WHY[c]&&!/^(net|timeout|busy)$/.test(c)?KEY_WHY[c]:c==="net"?"Máy đang mất mạng, thử lại nhé.":c==="timeout"?"AI trả lời chậm quá, thử lại nhé.":"AI chưa trả lời được, thử lại nhé.")};
+const aiMsg=c=>c==="rate_limited"?"AI đã hết lượt miễn phí lúc này, thử lại sau ít phút nhé.":c==="none"?"Bạn cần bật AI ở mục Speaking trước.":KEY_WHY[c]&&!/^(net|timeout|busy)$/.test(c)?KEY_WHY[c]:c==="net"?"Máy đang mất mạng, thử lại nhé.":c==="timeout"?"AI trả lời chậm quá, thử lại nhé.":"AI chưa trả lời được, thử lại nhé.";
+const aiErr=e=>{const c=e&&e.code,m=aiMsg(c);if(cur==="speak"&&c!=="none")showErr("Coach chưa trả lời được",m,"ai-"+(c||"?"),e&&e.message);else toast(m)};
 const aiNote=()=>aiState==="none"?`<p class="small muted">Phần này cần bật AI ở mục <a href="#speak" style="color:var(--acc)">Speaking</a>. Các phần còn lại dùng bình thường.</p>`:"";
 /* giọng cho câu AI vừa soạn */
 const ttsReady=()=>!!G.key&&G.ttsOff<Date.now();
@@ -851,18 +852,25 @@ function recChunk(f){
  if(!RC.on)return;RC.buf.push(f);RC.n+=f.length;let s=0;for(let i=0;i<f.length;i++)s+=f[i]*f[i];
  const lv=Math.sqrt(s/f.length),ms=1000*f.length/RC.sr,el=1000*RC.n/RC.sr;
  RC.floor=lv<RC.floor?lv*.3+RC.floor*.7:RC.floor*.998+lv*.002;
- const loud=lv>Math.max(.008,RC.floor*3);
+ RC.peak=Math.max(RC.peak||0,lv);const loud=lv>Math.max(.004,RC.floor*2.5);
  if(loud){RC.loud=(RC.loud||0)+ms;RC.quiet=0;if(RC.loud>160)RC.heard=true}else{RC.quiet+=ms;if(RC.quiet>300)RC.loud=0}
  const b=mic.btn;if(b)b.style.setProperty("--lv",Math.min(1,lv*9).toFixed(2));
  /* nghĩ giữa câu là chuyện thường: chờ im 2,2 giây mới gửi */
  if(RC.heard&&RC.quiet>2200||!RC.heard&&el>12000||el>60000)recStop();
 }
+/* có nơi (như trình duyệt trong Claude) không trả lời yêu cầu mở mic: không chờ mãi */
+function openMic(){
+ const p=navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+ return new Promise((ok,no)=>{let end=false;const out=(ms,name,m)=>setTimeout(()=>{if(!end){end=true;no(Object.assign(new Error(m),{name}))}},ms);
+  out(25000,"Stuck","không có trả lời sau 25 giây");
+  if(navigator.permissions)navigator.permissions.query({name:"microphone"}).then(x=>{if(x.state==="denied")out(1500,"NotAllowedError","quyền micro: denied")}).catch(()=>{});
+  p.then(s=>{if(end)s.getTracks().forEach(t=>t.stop());else{end=true;ok(s)}},e=>{if(!end){end=true;no(e)}})})}
 async function recStart(cb){
- if(RC.on||RC.starting)return;RC.starting=true;RC.cancel=false;
+ if(RC.on||RC.starting)return;RC.starting=true;RC.cancel=false;RC.err="";RC.peak=0;micUI();
  const K=window.AudioContext||window.webkitAudioContext;let ctx=null,stream=null;
  try{
   try{if(KA.el){clearTimeout(KA.t);KA.el.pause();KA.st="đã nghỉ"}if(navigator.audioSession)navigator.audioSession.type="play-and-record"}catch(e){}
-  stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  stream=await openMic();RC.lab=(stream.getAudioTracks()[0]||{}).label||"";
   ctx=new K();if(ctx.state!=="running")await Promise.race([ctx.resume().catch(()=>{}),wait(800)]);
   const src=ctx.createMediaStreamSource(stream);let node;
   if(ctx.audioWorklet&&window.AudioWorkletNode)try{await ctx.audioWorklet.addModule("rec-worklet.js");node=new AudioWorkletNode(ctx,"rec");node.port.onmessage=e=>recChunk(e.data)}catch(e){node=null}
@@ -873,22 +881,58 @@ async function recStart(cb){
   /* iPhone đôi khi mở mic mà không có tiếng nào về */
   RC.dog=setTimeout(()=>{if(RC.on&&!RC.n){recKill();cb(null,"dead")}},3500);
   micState(true);
- }catch(e){RC.starting=false;if(stream)stream.getTracks().forEach(t=>t.stop());if(ctx)ctx.close().catch(()=>{});sessBack();if(e.name!=="Cancel")cb(null,e&&e.name==="NotAllowedError"?"denied":e&&e.name==="NotFoundError"?"nomic":"fail")}
+ }catch(e){RC.starting=false;if(stream)stream.getTracks().forEach(t=>t.stop());if(ctx)ctx.close().catch(()=>{});sessBack();micUI();const nm=e&&e.name||"",ms=String(e&&e.message||"");RC.err=nm+": "+ms;if(nm!=="Cancel")cb(null,nm==="Stuck"?"stuck":nm==="NotAllowedError"||nm==="SecurityError"?(/system/i.test(ms)?"sys":"denied"):nm==="NotFoundError"?"nomic":"fail")}
 }
 function sessBack(){try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}}
 function recKill(){clearTimeout(RC.dog);RC.on=false;RC.cancel=true;try{RC.src&&RC.src.disconnect();RC.node&&RC.node.disconnect()}catch(e){}if(RC.stream)RC.stream.getTracks().forEach(t=>t.stop());if(RC.ctx)RC.ctx.close().catch(()=>{});RC.src=RC.node=RC.stream=RC.ctx=null;sessBack();micState(false)}
-function recStop(){if(!RC.on)return;const{buf,n,sr,heard,cb}=RC;recKill();RC.buf=[];if(!heard){cb(null,"silent");return}cb(b64(wavOf(to16k(buf,n,sr),16000)))}
-const REC_MSG={denied:"App chưa được phép dùng mic. Vào Cài đặt của iPhone, tìm Safari, mục Micro, chọn Cho phép.",nomic:"Máy này không thấy mic nào.",dead:"Mic mở nhưng không có tiếng. Bạn đóng hẳn app rồi mở lại nhé.",silent:"Mình chưa nghe thấy gì, chạm mic rồi thử lại nhé.",fail:"Mic đang bận, chạm lại lần nữa nhé."};
+function recStop(){if(!RC.on)return;const{buf,n,sr,cb}=RC,heard=RC.heard||RC.tap&&RC.peak>.002;RC.tap=false;recKill();RC.buf=[];if(!heard){cb(null,"silent");return}cb(b64(wavOf(to16k(buf,n,sr),16000)))}
+const UA=navigator.userAgent,inClaude=/\bClaude\//.test(UA),isCr=/Chrome\/|CriOS/.test(UA)&&!inClaude,onMac=!isIOS&&/Macintosh/.test(UA);
+const VER="23/12 09:25";
+const micSys=onMac?`Mở <b>Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Micro</b>, bật cho ${isCr?"Chrome":"Safari (hoặc Thanh TOEIC nếu bạn mở từ Dock)"}, rồi mở lại app.`:"Mở phần cài đặt của máy, cho trình duyệt này dùng micro, rồi mở lại app.";
+const micDenied=()=>inClaude?"Bạn đang mở app bên trong Claude, chỗ này không cho dùng micro. Bấm <b>Chép link</b> rồi dán vào Safari hoặc Chrome.":isIOS?"Mở <b>Cài đặt</b> của iPhone, vào <b>Ứng dụng → Safari → Micro</b>, chọn <b>Cho phép</b>, rồi đóng hẳn app và mở lại.":isCr?"Bấm biểu tượng bên trái thanh địa chỉ, bật <b>Micro</b>, rồi tải lại trang. Vẫn không được thì: "+micSys:onMac?"Trên thanh menu, bấm <b>Safari → Cài đặt cho trang web này</b>, phần <b>Micro</b> chọn <b>Cho phép</b>. Vẫn không được thì: "+micSys:micSys;
+const REC_MSG={get denied(){return micDenied()},sys:micSys,get stuck(){return inClaude?micDenied():"Máy chưa mở mic. Nếu có bảng hỏi dùng micro thì bấm <b>Cho phép</b>. Không thấy bảng nào thì: "+micDenied()},nomic:"Máy này không thấy mic nào. Cắm tai nghe có mic hoặc kiểm tra phần âm thanh của máy.",dead:"Mic mở được nhưng không có tiếng nào về. Đóng hẳn app rồi mở lại nhé.",silent:"Mình chưa nghe thấy gì. Nói gần mic hơn, nói xong thì chạm mic lần nữa để gửi."+(onMac?" Vẫn vậy thì xem <b>Cài đặt hệ thống → Âm thanh → Đầu vào</b> đã chọn đúng mic chưa.":""),fail:"Mic đang bận. Đóng ứng dụng khác đang dùng mic (Zoom, Zalo, Meet) rồi thử lại."};
+/* lỗi ở phần nói nằm yên trên màn hình cho tới lần thử sau, kèm đủ thông tin để chụp một ảnh là biết hỏng ở đâu */
+const envLine=()=>["Bản "+VER,inClaude?"trong Claude":isCr?"Chrome":/Safari/.test(UA)?"Safari":"trình duyệt khác",isIOS?"iPhone":onMac?"Mac":"máy khác",standalone()?"app đã cài":"trang web",G.key?"có khóa":"chưa có khóa"].join(" · ");
+function showErr(title,how,code,raw){LV.err={title,how,code,raw:String(raw||"").split(G.key||"\u0000").join("(khóa)").slice(0,300)};
+ setTimeout(()=>{if(cur!=="speak")return;render();const x=$("#spkerr");if(x)x.scrollIntoView({block:"center",behavior:"smooth"})},0)}
+const micErr=c=>showErr(c==="silent"?"Chưa nghe thấy tiếng":"Mic chưa dùng được",REC_MSG[c]||REC_MSG.fail,"mic-"+c,[RC.err,RC.lab&&"mic: "+RC.lab,"âm lượng "+(RC.peak||0).toFixed(4)].filter(Boolean).join(" · "));
+function clearErr(){LV.err=null;const x=$("#spkerr");if(x)x.remove()}
+const cpLink=()=>inClaude?`<button data-act="cp-link">Chép link</button>`:"";
+function errCard(){const e=LV.err;if(!e)return "";
+ return `<div class="kerr" id="spkerr" role="alert" style="margin:0 0 12px;max-width:820px"><b>${esc(e.title)}</b><p style="margin:6px 0">${e.how}</p><div class="row">${cpLink()}<button data-act="dg">Kiểm tra từng bước</button></div><div class="small muted" style="margin-top:8px">${esc(e.code)} · ${esc(envLine())}${e.raw?"<br>"+esc(e.raw):""}</div></div>`}
+const envCard=()=>inClaude?`<div class="kerr" style="margin:0 0 14px;max-width:820px"><b>Chỗ này không dùng được mic</b><p style="margin:6px 0">${micDenied()}</p>${cpLink()}</div>`:"";
+/* kiểm tra từng bước: bản app, mic, coach nghe, giọng coach */
+async function diagRun(){
+ stopShadow();hush();if(RC.on||RC.starting)recKill();clearErr();
+ modal(`<h3>Kiểm tra phần nói</h3><div id="dgl"></div><p id="dgs" style="margin:10px 0"></p><p class="small muted">${esc(envLine())}</p><button data-act="ai-help-x">Đóng</button>`);
+ const box=$("#dgl"),st=t=>{const e=$("#dgs");if(e&&box.isConnected)e.innerHTML=t},put=(ok,n,v)=>{box.insertAdjacentHTML("beforeend",`<div class="rq small">${ok?"✓":"✗"} <b>${n}</b>: ${v}</div>`)},end=ok=>st(ok?"<b>Mọi bước đều chạy.</b> Bạn đóng bảng này rồi bấm Bắt đầu nói.":"<b>Hỏng ở bước có dấu ✗.</b> Làm theo hướng dẫn, chưa được thì chụp màn hình này gửi mình.");
+ const nv=await newVer();put(!nv,"Bản app",nv?"có bản mới "+esc(nv)+", đóng hẳn app rồi mở lại":"mới nhất");
+ st("🎤 <b>Hãy nói: “Hello, I am ready.”</b> Nếu máy hỏi dùng micro thì bấm Cho phép.");
+ const [au,er]=await new Promise(r=>recStart((a,e)=>r([a,e])));if(!box.isConnected)return;
+ if(er){put(false,"Mic",REC_MSG[er]+`<br><span class="muted">${esc(["mic-"+er,RC.err,"âm lượng "+(RC.peak||0).toFixed(4)].join(" · "))}</span>`);end(false);return}
+ put(true,"Mic","nghe được tiếng (âm lượng "+(RC.peak||0).toFixed(3)+")");
+ if(!G.key){put(false,"Coach","chưa bật. Đóng bảng này và làm phần Bật coach.");end(false);return}
+ st("Đang gửi cho coach nghe…");
+ try{const r=await ask(HEAR+'\nReturn JSON only: {"heard":"..."}',"",au);put(true,"Coach nghe được","“"+esc(String(r.heard||"(không rõ lời)"))+"”")}
+ catch(e){if(box.isConnected){put(false,"Coach",aiMsg(e.code)+`<br><span class="muted">${esc(e.code+" "+String(e.message||"").slice(0,200))}</span>`);end(false)}return}
+ st("Đang thử giọng coach…");
+ try{await gSpeak("Great, I can hear you.",false);put(true,"Giọng coach","có")}catch(e){put(true,"Giọng coach","đang hết lượt hoặc lỗi ("+esc(e.code||"?")+"), app dùng giọng dự phòng nên vẫn nói được")}
+ end(true)}
+/* máy hay giữ bản cũ tới 10 phút: hỏi bản mới mỗi khi mở app, có thì tự tải lại */
+async function newVer(){try{const v=(await (await fetch("version.json?"+Date.now(),{cache:"no-store"})).json()).v;return v&&v!==VER?v:""}catch(e){return ""}}
+let verAt=0;async function verCheck(){if(Date.now()-verAt<60000)return;verAt=Date.now();const v=await newVer();if(!v)return;
+ const idle=!L&&C.phase==="pick"&&!RC.on&&!RC.starting&&!G.busy&&!(($("#gkey")||{}).value)&&!$("#aihelp");let k="";try{k=sessionStorage.getItem("upd")||""}catch(e){}
+ if(!idle||k===v)return;try{sessionStorage.setItem("upd",v)}catch(e){return}location.reload()}
 const HEAR=`Listen to the attached audio of a Vietnamese learner speaking English. Transcribe EXACTLY what you hear, word for word, keeping grammar mistakes, missing endings and Vietnamese words. Never correct or complete the sentence. If there is no speech, use an empty string.`;
 async function hearInto(id,audio){LV.busy=true;micUI();
- try{const r=await ask(HEAR+'\nReturn JSON only: {"heard":"..."}',"",audio);const e=document.getElementById(id);if(e)e.value=(e.value+" "+String(r.heard||"")).trim();if(!r.heard)toast(REC_MSG.silent)}
+ try{const r=await ask(HEAR+'\nReturn JSON only: {"heard":"..."}',"",audio);const e=document.getElementById(id);if(e)e.value=(e.value+" "+String(r.heard||"")).trim();if(!r.heard)micErr("silent")}
  catch(e){aiErr(e)}LV.busy=false;micUI()}
 async function hearRepeat(audio){const tg=C.target;LV.busy=true;micUI();
  try{const r=await ask(`${HEAR}
 The learner was asked to say this sentence: "${tg}". Transcribe first, honestly, from the audio only: do not assume the target was said. Then list words of the target that were missing, wrong, or pronounced so unclearly that a listener could misunderstand. A Vietnamese accent alone is fine.
 Return JSON only: {"heard":"exact transcript","bad":[{"word":"word from the target","say":"syllables with the STRESSED one in capitals","note_vi":"short Vietnamese note on the sound that was wrong and how to fix it"}]} with at most 3 items in "bad", empty if all clear.`,"",audio);
   LV.busy=false;if(C.phase!=="rep"||C.target!==tg||cur!=="speak"){micUI();return}
-  const h=String(r.heard||"").trim();if(!h){toast(REC_MSG.silent);micUI();return}
+  const h=String(r.heard||"").trim();if(!h){micErr("silent");micUI();return}
   C.sounds=(r.bad||[]).slice(0,3).map(s=>({word:String(s.word||""),say:String(s.say||""),note:String(s.note_vi||"")})).filter(s=>toks(s.word).length);
   checkRepeat(h,C.sounds.flatMap(s=>toks(s.word)));
  }catch(e){LV.busy=false;aiErr(e)}micUI()}
@@ -899,10 +943,11 @@ const hasKb=isIOS||/Android/.test(navigator.userAgent);
 const LV={srBad:false,rec:null,q:null,kt:null,kv:"",multi:0,single:0,off:false};
 const micWay=()=>G.key&&canRec()?"rec":SRK&&!LV.srBad?"sr":hasKb?"kb":"";
 function micUI(){const w=micWay();document.body.classList.toggle("has-mic",w==="rec"||w==="sr");
- document.querySelectorAll(".mic").forEach(b=>{const on=mic.on&&b===mic.btn;b.classList.toggle("on",on);if(b.classList.contains("big")){const s=b.querySelector("span");if(s)s.textContent=LV.busy?"Đợi chút":on?"Chạm để gửi":"Chạm để nói"}});
+ document.querySelectorAll(".mic").forEach(b=>{const on=mic.on&&b===mic.btn;b.classList.toggle("on",on);if(b.classList.contains("big")){const s=b.querySelector("span");if(s)s.textContent=LV.busy?"Đợi chút":RC.starting?"Đang mở mic":on?"Chạm để gửi":"Chạm để nói"}});
  const h=$("#mictip");if(h&&w!=="kb")h.innerHTML=tipHTML()}
 function tipHTML(){const w=micWay();
  if(LV.busy)return "Coach đang nghe lại câu của bạn…";
+ if(RC.starting)return "Nếu máy hỏi dùng micro thì bấm <b>Cho phép</b> nhé.";
  if(mic.on)return "<b>Mình đang nghe…</b> Nói xong cứ ngừng, app tự gửi. Muốn gửi ngay thì chạm mic.";
  if(w==="kb")return `Chạm vào ô trả lời, rồi chạm <b>🎤 trên bàn phím</b> để nói tiếng Anh. Ngừng nói là app tự gửi.${C.log.length>2?"":`<details><summary>Không thấy 🎤, hoặc máy ghi ra tiếng Việt?</summary>Vào Cài đặt → Cài đặt chung → Bàn phím, bật Đọc chính tả. Chọn bàn phím English bằng nút 🌐 trước khi nói.</details>`}`;
  return w?"Chạm mic rồi nói tiếng Anh. Ngừng nói là app tự gửi.":"Trình duyệt này chưa dùng được mic, bạn gõ câu trả lời nhé."}
@@ -910,17 +955,17 @@ function micHeard(live,fin){if(!mic.input)return;
  if(fin)mic.base=(mic.base+" "+fin).replace(/\s+/g," ").trim();
  mic.input.value=(mic.base+" "+(live||"")).replace(/\s+/g," ").trim();
  clearTimeout(LV.q);if(mic.input.value)LV.q=setTimeout(micStop,2200)}
-function micStop(){clearTimeout(LV.q);if(RC.on||RC.starting){if(RC.on)recStop();else RC.cancel=true}else if(LV.rec)try{LV.rec.stop()}catch(e){}}
+function micStop(){clearTimeout(LV.q);if(RC.on||RC.starting){if(RC.on){RC.tap=true;recStop()}else RC.cancel=true}else if(LV.rec)try{LV.rec.stop()}catch(e){}}
 function micState(on){const was=mic.on;mic.on=on;micUI();if(was&&!on){clearTimeout(LV.q);if(mic.done){const f=mic.done;mic.done=null;setTimeout(f,150)}}}
 function micClick(btn){
- const w=micWay();if(!w||LV.busy||C.busy&&cur==="speak"&&K.tab==="coach")return;
+ const w=micWay();if(!w){showErr("Trình duyệt này không mở được mic","Bạn mở app bằng Safari hoặc Chrome bản mới nhé.","mic-none","");return}if(LV.busy||C.busy&&cur==="speak"&&K.tab==="coach"||RC.starting){toast(RC.starting?"Đang mở mic. Nếu máy hỏi thì bấm Cho phép nhé.":"Đợi coach một chút nhé.");return}clearErr();
  if(mic.on){micStop();return}
  const inp=document.getElementById(btn.dataset.for);if(!inp)return;
  stopShadow();hush();
  mic.input=inp;mic.base=inp.value.trim();mic.btn=btn;
  if(w==="kb"){inp.focus();return}
  if(w==="rec"){mic.done=null;const id=inp.id,au=btn.dataset.auto,tg=C.target;
-  recStart((audio,err)=>{if(err){toast(REC_MSG[err]);return}if(cur!=="speak")return;
+  recStart((audio,err)=>{if(err){micErr(err);return}if(cur!=="speak")return;
    if(au==="ans"){if(C.phase==="answer")sendAnswer("",audio)}else if(au==="rep"){if(C.phase==="rep"&&C.target===tg)hearRepeat(audio)}else hearInto(id,audio)});return}
  const take=f=>()=>{const e=document.getElementById(inp.id);const v=e?e.value:inp.value;if(e)e.value="";f(v)};
  mic.done=btn.dataset.auto==="rep"?take(checkRepeat):btn.dataset.auto==="ans"?take(v=>{if(v.trim())sendAnswer(v);else toast("Mình chưa nghe thấy gì, thử lại nhé.")}):null;
@@ -1478,7 +1523,7 @@ function checkRepeat(said,bad){
 function skipRepeat(){stopShadow();if(C.qi<C.queue.length){C.qi++;loadItem()}else askNext()}
 async function sendAnswer(said,audio){
  said=(said||"").trim();if(!said&&!audio||C.busy)return;C.retry=null;
- const me={who:"me",text:audio?"🎙 Coach đang nghe lại câu của bạn…":said,ans:true};C.log.push(me);stopShadow();hush();C.busy=true;C.phase="wait";D().s++;save();render();
+ clearErr();const me={who:"me",text:audio?"🎙 Coach đang nghe lại câu của bạn…":said,ans:true};C.log.push(me);stopShadow();hush();C.busy=true;C.phase="wait";D().s++;save();render();
  const hist=C.log.filter(x=>x!==me).filter(x=>x.who==="coach"||(x.who==="me"&&x.ans)).slice(-10).map(x=>(x.who==="coach"?"Coach: ":"Thanh: ")+x.text).join("\n");
  const bank=useTTS()?[]:bankFor();
  try{
@@ -1507,7 +1552,7 @@ Return JSON only:
  "next": "next short question, simple English, max 2 sentences",`}
  "next_hint": "Vietnamese structure hint, e.g. Thử dùng 'because' / Bắt đầu bằng: I usually..."}
 "sounds": max 2 items${audio?', only words you clearly HEARD mispronounced in the audio (a mild accent is fine, use an empty list if it was clear)':', only words hard to pronounce in "better"'}. "errors" empty if ok.`,"",audio);
-  if(audio){said=String(r.heard||"").trim();if(!said){C.log=C.log.filter(x=>x!==me);C.busy=false;C.phase="answer";D().s=Math.max(0,D().s-1);save();render();toast(REC_MSG.silent);return}me.text=said}
+  if(audio){said=String(r.heard||"").trim();if(!said){C.log=C.log.filter(x=>x!==me);C.busy=false;C.phase="answer";D().s=Math.max(0,D().s-1);save();render();micErr("silent");return}me.text=said}
   if(C.phase==="end"||C.phase==="pick"){C.busy=false;return}
   const pickQ=bank.length?bank[+r.next_id]||bank[0]:String(r.next||"Can you tell me more about that?"),react=bank.length?QB.react[+r.react_id]||"":String(r.react||"");
   const ok=!!r.ok,better=String(r.better||said);
@@ -1601,7 +1646,7 @@ function vCoach(){
    <div class="row" style="margin-top:8px">${C.retry?`<button class="pri" data-act="c-retry">Gửi lại câu vừa nói</button>`:""}<button data-act="c-hint" ${C.busy?"disabled":""}>💡 Bí rồi, gợi ý đi</button><button data-act="c-end">Kết thúc & tóm tắt</button></div>`
  :`<p class="muted">Coach đang nghĩ câu trả lời…</p>`;
  return `<div class="card intalk" style="max-width:820px"><div class="row" style="justify-content:space-between;margin-bottom:8px"><span class="tag">${esc(C.topic?C.topic.vi:"Ôn bài")}</span><span class="small muted">Hôm nay: ${D().s} lượt nói</span></div>
-  <div class="chat" id="chat">${C.log.map(logHTML).join("")}</div>${panel}</div>`;
+  <div class="chat" id="chat">${C.log.map(logHTML).join("")}</div>${errCard()}${panel}</div>`;
 }
 function vSpeak(){
  const tabs=[["coach","Nói chuyện với coach"],["reflex","Phản xạ 8 giây"]];
@@ -1625,7 +1670,8 @@ function vSpeak(){
  }else body=vCoach();
  if(K.tab==="coach"&&C.phase!=="pick"&&C.phase!=="end")return `<div class="wrap" style="padding-top:12px">${body}</div>`;
  return `<div class="wrap"><div class="view-head"><h1>Giao tiếp mỗi ngày</h1><p class="muted" style="margin:6px 0 0">Nói ít mà đều: mỗi ngày ${plan().cur.s} lượt.</p></div>
- <div class="seg">${tabs.map(t=>`<button class="${K.tab===t[0]?"on":""}" data-act="k-tab" data-t="${t[0]}">${t[1]}</button>`).join("")}</div>${body}</div>`;
+ <div class="seg">${tabs.map(t=>`<button class="${K.tab===t[0]?"on":""}" data-act="k-tab" data-t="${t[0]}">${t[1]}</button>`).join("")}</div>${envCard()}${errCard()}${body}
+ <div class="row" style="margin-top:16px"><button data-act="dg">Kiểm tra mic và coach</button><span class="small muted">Bản 23/12 09:25</span></div></div>`;
 }
 
 /* ---------- Progress ---------- */
@@ -1657,7 +1703,7 @@ function vProgress(){
    <label>Điểm hiện tại (nếu biết)<input id="f-cur" inputmode="numeric" placeholder="VD: 450" value="${esc(S.cur)}"></label>
    <label>Điểm mục tiêu<input id="f-target" inputmode="numeric" value="${esc(S.target)}"></label></div>
   <h3 style="font-size:19px;margin:20px 0 2px">Giọng đọc bài học</h3>
-  <p class="small muted" style="margin:0">Giọng AI thu sẵn cho mọi từ, câu ví dụ, câu mẫu và câu Part 5 có sẵn. Chạm để đổi và nghe thử. <b>Bản 23/12 09:18</b></p>
+  <p class="small muted" style="margin:0">Giọng AI thu sẵn cho mọi từ, câu ví dụ, câu mẫu và câu Part 5 có sẵn. Chạm để đổi và nghe thử. <b>Bản 23/12 09:25</b></p>
   <div class="vcs">${NV.map(v=>`<button data-act="nv" data-v="${v[0]}" class="${nvId()===v[0]?"on":""}" aria-pressed="${nvId()===v[0]}"><b>${v[1]}</b><small>${v[2]}</small></button>`).join("")}</div>
   <button data-act="atest">Không nghe được? Kiểm tra âm thanh</button><div id="adiag"></div>
   <label class="row" style="margin:10px 0"><input type="checkbox" id="f-snd" style="width:22px;min-height:22px;height:22px" ${S.mute?"":"checked"}> Tiếng báo đúng / sai</label>
@@ -1728,6 +1774,9 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
  else if(a==="g-save")keySave();
  else if(a==="g-paste")keyPaste();
  else if(a==="back")goBack();
+ else if(a==="dg")diagRun();
+ else if(a==="cp-link"){const u=location.origin+location.pathname;try{await navigator.clipboard.writeText(u);toast("Đã chép link. Mở Safari hoặc Chrome rồi dán vào nhé.")}catch(x){modal(`<h3>Chép link này</h3><textarea rows="2" readonly>${u}</textarea><button data-act="ai-help-x">Đóng</button>`)}}
+ else if(a==="ai-help-x"){if(RC.on||RC.starting)recKill()}
  else if(a==="c-go")startCoach("talk",lastTopic());
  else if(a==="b-end"){$("#aihelp").remove();if(C.busy)return;endCoach()}
  else if(a==="g-go"){K.tab="coach";if(C.phase!=="pick"&&C.phase!=="end"){}location.hash="#speak"}
@@ -1741,6 +1790,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
 });
 if(!standalone()){const b=$("#inst");b.classList.remove("hide");b.dataset.act="inst"}
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").then(()=>navigator.serviceWorker.ready).then(()=>{if(standalone())setTimeout(async()=>{try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist();for(let i=0;i<12;i++)await fetch("audio/"+nvId()+"-n-"+i+".mp3").then(r=>r.arrayBuffer())}catch(e){}},8000)}).catch(()=>{});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)verCheck()});setTimeout(verCheck,300);
 /* ================= ROUTER ================= */
 const VIEWS={home:vHome,reading:vReading,words:vWords,speak:vSpeak,progress:vProgress};
 let cur="home";
