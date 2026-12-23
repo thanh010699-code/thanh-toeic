@@ -416,6 +416,10 @@ body.bk #bk{display:inline-flex}body.bk #inst{display:none}
 .go{display:block;width:100%;max-width:420px;margin-top:14px;font-size:19px}.go small{display:block;font-size:14px;font-weight:500;opacity:.9}
 header.top .brand i{width:48px;height:48px;flex:none;border-radius:13px;background:url(icon-192.png?v=3) center/cover;box-shadow:0 0 0 1px var(--line)}header.top .brand i svg{display:none}
 .dog,.big-l .dog,.fin .dog,.cmsg .dog{border-radius:24%}.dog{background-color:#dfa08a}.cmsg .dog{width:48px;height:48px}
+
+#keycard{scroll-margin-top:84px}
+@keyframes ping{0%,60%{box-shadow:0 0 0 4px var(--acc)}100%{box-shadow:0 0 0 0 transparent}}
+#keycard.ping{animation:ping 1.6s ease-out}
 </style>
 <style>
 .home{max-width:720px}.hbarx{display:flex;justify-content:space-between;align-items:center;gap:10px 16px;flex-wrap:wrap;margin:22px 0 14px}.hbarx h1{font-size:clamp(27px,5vw,36px);margin:0}
@@ -708,14 +712,15 @@ const clipIdx=()=>CL.idx||(CL.idx=getJ("audio/index.json").then(r=>r.json()).the
 const pack=id=>CL.packs[id]||(CL.packs[id]=getJ("audio/"+id+".mp3").then(r=>r.arrayBuffer()).catch(e=>{delete CL.packs[id];throw e}));
 const warm=()=>{clipIdx().then(()=>pack(nvId()+"-n-0")).catch(()=>{})};
 async function clipBytes(i,slow){const x=await clipIdx(),id=nvId()+(slow?"-s":"-n"),p=Math.floor(i/x.size),o=x.off[id][p],k=i%x.size;const b=await pack(id+"-"+p);return{key:id+i,bytes:b.slice(o[k],o[k+1])}}
-function getAC(){if(!AC){const K=window.AudioContext||window.webkitAudioContext;if(!K)return null;try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}AC=new K()}return AC}
+const sess=t=>{if(t==="playback"&&(RC.on||RC.starting))return;try{if(navigator.audioSession&&navigator.audioSession.type!==t)navigator.audioSession.type=t}catch(e){}};
+function getAC(){if(!AC){const K=window.AudioContext||window.webkitAudioContext;if(!K)return null;sess("playback");AC=new K()}return AC}
 /* iPhone tắt tiếng Web Audio khi gạt Im lặng. Một thẻ <audio> im lặng chạy song song chuyển máy sang chế độ "phát nhạc", nhờ vậy vẫn nghe được. */
 const KA={el:null,st:"chưa chạy",t:null};
 function kaEl(){if(KA.el)return KA.el;const n=8000,b=new Uint8Array(44+n),d=new DataView(b.buffer),w=(o,t)=>[...t].forEach((c,i)=>b[o+i]=c.charCodeAt(0));
  w(0,"RIFF");d.setUint32(4,36+n,true);w(8,"WAVEfmt ");d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,8000,true);d.setUint32(28,8000,true);d.setUint16(32,1,true);d.setUint16(34,8,true);w(36,"data");d.setUint32(40,n,true);b.fill(128,44);
  let s="";for(let i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);
  const e=KA.el=document.createElement("audio");e.loop=true;e.setAttribute("playsinline","");e.disableRemotePlayback=true;e.src="data:audio/wav;base64,"+btoa(s);return e}
-function kaStart(){if(!isIOS)return Promise.resolve();clearTimeout(KA.t);const e=kaEl();try{if(navigator.audioSession&&navigator.audioSession.type!=="playback")navigator.audioSession.type="playback"}catch(x){}
+function kaStart(){if(!isIOS||RC.on||RC.starting)return Promise.resolve();clearTimeout(KA.t);const e=kaEl();sess("playback");
  if(!e.paused&&KA.st==="đang chạy")return Promise.resolve();
  return Promise.race([Promise.resolve(e.play()).then(()=>{KA.st="đang chạy"},x=>{KA.st="lỗi "+errT(x)}),new Promise(k=>setTimeout(k,700))])}
 function kaStop(){if(!KA.el)return;clearTimeout(KA.t);KA.t=setTimeout(()=>{try{KA.el.pause()}catch(e){}KA.st="đã nghỉ"},8000)}
@@ -831,14 +836,16 @@ async function liveP(t,rate){
 }
 /* ---- thẻ bật AI ---- */
 function keyCard(){return `<div class="card vcall" id="keycard"><h3>Bật coach AI để nói trực tiếp</h3>
- <p>Coach nghe đúng giọng bạn, sửa câu và phát âm rồi hỏi tiếp, ngay trong app. App dùng AI Gemini của Google, có gói miễn phí. Bạn chỉ làm bước này một lần.</p>
- <ol><li>Mở <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">trang lấy khóa của Google</a> và đăng nhập Gmail.</li><li>Bấm <b>Create API key</b> để tạo khóa. Đừng gắn thẻ thanh toán thì không bị tính tiền.</li><li>Bấm <b>nút chép</b> (hình hai ô vuông) cạnh khóa. Khóa là một dãy chữ dài, không có dấu “…”.</li><li>Quay lại đây, bấm <b>Dán khóa</b>, rồi bấm <b>Kiểm tra và bật coach</b>.</li></ol>
+ <p>Coach nghe đúng giọng bạn, sửa câu và phát âm rồi hỏi tiếp, ngay trong app. App dùng AI Gemini của Google, có gói miễn phí. Bạn chỉ làm một lần trên mỗi máy${isIOS?", khóa đã dán trên Mac không tự sang điện thoại":""}.</p>
  <div class="kr"><input id="gkey" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Dán khóa vào đây" aria-label="Khóa Gemini"><button data-act="g-paste">Dán khóa</button></div>
  <p class="small muted" id="gklen" style="margin:6px 0 0"></p>
  ${G.err?`<div class="kerr" id="gkerr" role="alert"><b>Chưa bật được.</b> ${keyWhy(G.err.c)}${G.err.m?`<details><summary class="small">Chi tiết từ Google</summary><div class="small">${esc(G.err.m)}</div></details>`:""}</div>`:""}
  <button class="chunk" style="width:100%;margin:12px 0" data-act="g-save" ${G.busy?"disabled":""}>${G.busy?"Đang kiểm tra…":"Kiểm tra và bật coach"}</button>
+ <p style="margin:14px 0 6px"><b>Chưa có khóa trong tay?</b></p>
+ <ol><li>Mở <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">trang lấy khóa của Google</a> và đăng nhập Gmail.</li><li>Bấm <b>Create API key</b> để tạo khóa, có sẵn khóa cũ thì dùng lại. Đừng gắn thẻ thanh toán thì không bị tính tiền.</li><li>Bấm <b>nút chép</b> (hình hai ô vuông) cạnh khóa. Khóa là một dãy chữ dài, không có dấu “…”.</li><li>Quay lại đây, bấm <b>Dán khóa</b>, rồi bấm <b>Kiểm tra và bật coach</b>.</li></ol>
  <p class="small muted" style="margin:0">Khóa chỉ lưu trong máy này. Với gói miễn phí, Google có thể dùng đoạn thu và câu trả lời để cải thiện sản phẩm, và có thể có người xem lại. Bạn đừng nói thông tin riêng tư hay chuyện nội bộ công ty khi luyện nhé.</p></div>`}
 /* khóa dán kèm chữ hay xuống dòng vẫn nhận; khóa bị che hoặc thiếu thì báo ngay */
+function goKey(){const e=$("#keycard");if(!e)return;e.scrollIntoView({block:"start",behavior:"smooth"});e.classList.remove("ping");void e.offsetWidth;e.classList.add("ping");toast("Máy này chưa bật coach. Bạn dán khóa vào ô này trước nhé.")}
 function keyClean(t){const s=String(t||"").replace(/[\s\u200b-\u200d\ufeff"'`]/g,""),m=/AIza[\w-]{30,}|AQ\.[\w.-]{20,}/.exec(s);return m?m[0]:s}
 const keyLooks=v=>/^[\w.-]{20,}$/.test(v);
 function keyHint(){const e=$("#gklen"),i=$("#gkey");if(!e||!i)return;const v=keyClean(i.value);e.textContent=!v?"":keyLooks(v)?"Đã nhận khóa: "+v.length+" ký tự.":"Khóa này có vẻ bị thiếu hoặc bị che bớt."}
@@ -891,7 +898,9 @@ function recChunk(f){
 }
 /* có nơi (như trình duyệt trong Claude) không trả lời yêu cầu mở mic: không chờ mãi */
 function openMic(){
- const p=navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+ const get=()=>navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+ /* iPhone từ chối mic khi phiên âm thanh còn ở chế độ chỉ phát, hoặc vừa phát xong: trả về mặc định rồi xin lại một lần */
+ const p=get().catch(async e=>{if(!/^(InvalidStateError|AbortError|NotReadableError|UnknownError)$/.test(e&&e.name))throw e;sess("auto");await wait(500);return get()});
  return new Promise((ok,no)=>{let end=false;const out=(ms,name,m)=>setTimeout(()=>{if(!end){end=true;no(Object.assign(new Error(m),{name}))}},ms);
   out(25000,"Stuck","không có trả lời sau 25 giây");
   if(navigator.permissions)navigator.permissions.query({name:"microphone"}).then(x=>{if(x.state==="denied")out(1500,"NotAllowedError","quyền micro: denied")}).catch(()=>{});
@@ -900,7 +909,7 @@ async function recStart(cb){
  if(RC.on||RC.starting)return;RC.starting=true;RC.cancel=false;RC.err="";RC.peak=0;micUI();
  const K=window.AudioContext||window.webkitAudioContext;let ctx=null,stream=null;
  try{
-  try{if(KA.el){clearTimeout(KA.t);KA.el.pause();KA.st="đã nghỉ"}if(navigator.audioSession)navigator.audioSession.type="play-and-record"}catch(e){}
+  try{if(KA.el){clearTimeout(KA.t);KA.el.pause();KA.st="đã nghỉ"}sess("play-and-record")}catch(e){}
   stream=await openMic();RC.lab=(stream.getAudioTracks()[0]||{}).label||"";
   ctx=new K();if(ctx.state!=="running")await Promise.race([ctx.resume().catch(()=>{}),wait(800)]);
   const src=ctx.createMediaStreamSource(stream);let node;
@@ -914,14 +923,14 @@ async function recStart(cb){
   micState(true);
  }catch(e){RC.starting=false;if(stream)stream.getTracks().forEach(t=>t.stop());if(ctx)ctx.close().catch(()=>{});sessBack();micUI();const nm=e&&e.name||"",ms=String(e&&e.message||"");RC.err=nm+": "+ms;if(nm!=="Cancel")cb(null,nm==="Stuck"?"stuck":nm==="NotAllowedError"||nm==="SecurityError"?(/system/i.test(ms)?"sys":"denied"):nm==="NotFoundError"?"nomic":"fail")}
 }
-function sessBack(){try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}}
+function sessBack(){sess("playback")}
 function recKill(){clearTimeout(RC.dog);RC.on=false;RC.cancel=true;try{RC.src&&RC.src.disconnect();RC.node&&RC.node.disconnect()}catch(e){}if(RC.stream)RC.stream.getTracks().forEach(t=>t.stop());if(RC.ctx)RC.ctx.close().catch(()=>{});RC.src=RC.node=RC.stream=RC.ctx=null;sessBack();micState(false)}
 function recStop(){if(!RC.on)return;const{buf,n,sr,cb}=RC,heard=RC.heard||RC.tap&&RC.peak>.002;RC.tap=false;recKill();RC.buf=[];if(!heard){cb(null,"silent");return}cb(b64(wavOf(to16k(buf,n,sr),16000)))}
 const UA=navigator.userAgent,macApp=/ThanhToeicMac\//.test(UA),inClaude=/\bClaude\//.test(UA),isCr=/Chrome\/|CriOS/.test(UA)&&!inClaude,onMac=!isIOS&&/Macintosh/.test(UA);
-const VER="23/12 13:16";
+const VER="23/12 13:31";
 const micSys=onMac?`Mở <b>Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Micro</b>, bật cho ${macApp?"Thanh TOEIC":isCr?"Chrome":"Safari (hoặc Thanh TOEIC nếu bạn mở từ Dock)"}, rồi mở lại app.`:"Mở phần cài đặt của máy, cho trình duyệt này dùng micro, rồi mở lại app.";
-const micDenied=()=>inClaude?"Bạn đang mở app bên trong Claude, chỗ này không cho dùng micro. Bấm <b>Chép link</b> rồi dán vào Safari hoặc Chrome.":isIOS?"Mở <b>Cài đặt</b> của iPhone, vào <b>Ứng dụng → Safari → Micro</b>, chọn <b>Cho phép</b>, rồi đóng hẳn app và mở lại.":macApp?micSys:isCr?"Bấm biểu tượng bên trái thanh địa chỉ, bật <b>Micro</b>, rồi tải lại trang. Vẫn không được thì: "+micSys:onMac?"Trên thanh menu, bấm <b>Safari → Cài đặt cho trang web này</b>, phần <b>Micro</b> chọn <b>Cho phép</b>. Vẫn không được thì: "+micSys:micSys;
-const REC_MSG={get denied(){return micDenied()},sys:micSys,get stuck(){return inClaude?micDenied():"Máy chưa mở mic. Nếu có bảng hỏi dùng micro thì bấm <b>Cho phép</b>. Không thấy bảng nào thì: "+micDenied()},nomic:"Máy này không thấy mic nào. Cắm tai nghe có mic hoặc kiểm tra phần âm thanh của máy.",dead:"Mic mở được nhưng không có tiếng nào về. Đóng hẳn app rồi mở lại nhé.",silent:"Mình chưa nghe thấy gì. Nói gần mic hơn, nói xong thì chạm mic lần nữa để gửi."+(onMac?" Vẫn vậy thì xem <b>Cài đặt hệ thống → Âm thanh → Đầu vào</b> đã chọn đúng mic chưa.":""),fail:"Mic đang bận. Đóng ứng dụng khác đang dùng mic (Zoom, Zalo, Meet) rồi thử lại."};
+const micDenied=()=>inClaude?"Bạn đang mở app bên trong Claude, chỗ này không cho dùng micro. Bấm <b>Chép link</b> rồi dán vào Safari hoặc Chrome.":isIOS?"Mở <b>Cài đặt</b> của iPhone, vào <b>Ứng dụng → Safari → Micro</b>, chọn <b>Cho phép</b>, rồi đóng hẳn app và mở lại. Lần chạm mic đầu tiên sau mỗi lần mở app, iPhone có thể hỏi lại, bạn bấm <b>Cho phép</b>. Đã cho phép mà vẫn báo lỗi này thì khởi động lại iPhone.":macApp?micSys:isCr?"Bấm biểu tượng bên trái thanh địa chỉ, bật <b>Micro</b>, rồi tải lại trang. Vẫn không được thì: "+micSys:onMac?"Trên thanh menu, bấm <b>Safari → Cài đặt cho trang web này</b>, phần <b>Micro</b> chọn <b>Cho phép</b>. Vẫn không được thì: "+micSys:micSys;
+const REC_MSG={get denied(){return micDenied()},sys:micSys,get stuck(){return inClaude?micDenied():"Máy chưa mở mic. Nếu có bảng hỏi dùng micro thì bấm <b>Cho phép</b>. Không thấy bảng nào thì: "+micDenied()},nomic:"Máy này không thấy mic nào. Cắm tai nghe có mic hoặc kiểm tra phần âm thanh của máy.",dead:"Mic mở được nhưng không có tiếng nào về. Bạn chạm mic thêm lần nữa. Vẫn vậy thì đóng hẳn app rồi mở lại nhé.",silent:"Mình chưa nghe thấy gì. Nói gần mic hơn, nói xong thì chạm mic lần nữa để gửi."+(onMac?" Vẫn vậy thì xem <b>Cài đặt hệ thống → Âm thanh → Đầu vào</b> đã chọn đúng mic chưa.":""),fail:"Mic đang bận. Đóng ứng dụng khác đang dùng mic (Zoom, Zalo, Meet) rồi thử lại."};
 /* lỗi ở phần nói nằm yên trên màn hình cho tới lần thử sau, kèm đủ thông tin để chụp một ảnh là biết hỏng ở đâu */
 const envLine=()=>["Bản "+VER,inClaude?"trong Claude":macApp?"app Mac":isCr?"Chrome":/Safari/.test(UA)?"Safari":"trình duyệt khác",isIOS?"iPhone":onMac?"Mac":"máy khác",standalone()?"app đã cài":"trang web",G.key?"có khóa":"chưa có khóa"].join(" · ");
 function showErr(title,how,code,raw){LV.err={title,how,code,raw:String(raw||"").split(G.key||"\u0000").join("(khóa)").slice(0,300)};
@@ -1606,7 +1615,7 @@ function vSpeak(){
  if(K.tab==="coach"&&C.phase!=="pick"&&C.phase!=="end")return `<div class="wrap" style="padding-top:12px">${body}</div>`;
  return `<div class="wrap"><div class="view-head"><h1>Giao tiếp mỗi ngày</h1><p class="muted" style="margin:6px 0 0">Nói chuyện tự do. Phần nói của buổi học nằm ở trang Hôm nay.</p></div>
  <div class="seg">${tabs.map(t=>`<button class="${K.tab===t[0]?"on":""}" data-act="k-tab" data-t="${t[0]}">${t[1]}</button>`).join("")}</div>${envCard()}${errCard()}${body}
- <div class="row" style="margin-top:16px"><button data-act="dg">Kiểm tra mic và coach</button><span class="small muted">Bản 23/12 13:16</span></div></div>`;
+ <div class="row" style="margin-top:16px"><button data-act="dg">Kiểm tra mic và coach</button><span class="small muted">Bản 23/12 13:31</span></div></div>`;
 }
 
 /* ---------- Progress ---------- */
@@ -1638,7 +1647,7 @@ function vProgress(){
    <label>Điểm hiện tại (nếu biết)<input id="f-cur" inputmode="numeric" placeholder="VD: 450" value="${esc(S.cur)}"></label>
    <label>Điểm mục tiêu<input id="f-target" inputmode="numeric" value="${esc(S.target)}"></label></div>
   <h3 style="font-size:19px;margin:20px 0 2px">Giọng đọc bài học</h3>
-  <p class="small muted" style="margin:0">Giọng AI thu sẵn cho mọi từ, câu ví dụ, câu mẫu và câu Part 5 có sẵn. Chạm để đổi và nghe thử. <b>Bản 23/12 13:16</b></p>
+  <p class="small muted" style="margin:0">Giọng AI thu sẵn cho mọi từ, câu ví dụ, câu mẫu và câu Part 5 có sẵn. Chạm để đổi và nghe thử. <b>Bản 23/12 13:31</b></p>
   <div class="vcs">${NV.map(v=>`<button data-act="nv" data-v="${v[0]}" class="${nvId()===v[0]?"on":""}" aria-pressed="${nvId()===v[0]}"><b>${v[1]}</b><small>${v[2]}</small></button>`).join("")}</div>
   <button data-act="atest">Không nghe được? Kiểm tra âm thanh</button><div id="adiag"></div>
   <label class="row" style="margin:10px 0"><input type="checkbox" id="f-snd" style="width:22px;min-height:22px;height:22px" ${S.mute?"":"checked"}> Tiếng báo đúng / sai</label>
@@ -1709,6 +1718,9 @@ function goBack(){
   C.phase="pick";C.log=[];C.retry=null;if(C.ses){C.ses=0;location.hash="#home";return}render();window.scrollTo(0,0);return}
  hsBack=true;location.hash="#"+(HS.pop()||"home");
 }
+/* chưa có khóa mà bấm nói thì đưa thẳng tới ô dán khóa, không để bấm mà không thấy gì */
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||G.key||cur!=="speak"||C.phase!=="pick")return;const a=b.dataset.act;
+ if(a==="c-start"||a==="c-go"||a==="c-review"||a==="k-tab"&&b.dataset.t==="coach"&&K.tab==="coach"){e.stopImmediatePropagation();e.preventDefault();goKey()}},true);
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;
  if(a==="inst")installHelp();
  else if(a==="g-save")keySave();
@@ -1804,7 +1816,7 @@ async function runPart(n,k){
   const m=allQ();openPart(n,k,ids.map(id=>qStep(m[id],{id,old:old.includes(id)})),false);
  }else{
   K.tab="coach";
-  if(!G.key){C.phase="pick";C.log=[];location.hash="#speak";render();return}
+  if(!G.key){C.phase="pick";C.log=[];location.hash="#speak";render();setTimeout(goKey,80);return}
   if(C.ses===n&&C.phase!=="pick"&&C.phase!=="end"){location.hash="#speak";return}
   const ws=talkWords(n),base=isReview(n)?CTOP[n%CTOP.length]:null;
   C.log=[];const go=()=>startCoach("talk",base?{...base,ses:n,tw:ws}:{id:"ses",vi:"Buổi "+n+" · "+sName(n),en:"everyday work and life, using today's TOEIC words: "+ws.join(", "),ses:n,tw:ws,open:(q=>[q[0],q[2]])(pickN(BUOI[n-1].q,1)[0])});
