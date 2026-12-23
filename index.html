@@ -470,6 +470,7 @@ header.top .brand i{width:48px;height:48px;flex:none;border-radius:13px;backgrou
 .tbar{background:var(--accbg);border-radius:16px;padding:12px 14px;margin-bottom:12px}.tbar .chips{margin-top:8px}.tbar .chips button{line-height:1.2}.tbar small{display:block;font-size:12px;font-weight:500;color:var(--mute)}.tbar .got{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
 .pq{max-height:44vh;overflow:auto;text-align:left}.lb .opts{width:100%}.lb .why{text-align:left}
 .gl ul{margin:0 0 14px;padding-left:20px;display:grid;gap:10px;font-size:17px;line-height:1.5}.gl{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.hr{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.hr button{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 16px;border-radius:999px;background:var(--card);color:var(--acc);border:1px solid var(--line);font-size:16px;font-weight:700}.hr button:active{background:var(--accbg)}.hr .lpb{margin:0}.why .hr{margin-bottom:4px}
 </style>
 <script>
 {
@@ -962,7 +963,7 @@ function sessBack(){sess("playback")}
 function recKill(){clearTimeout(RC.dog);RC.on=false;RC.cancel=true;ACX=true;try{RC.src&&RC.src.disconnect();RC.node&&RC.node.disconnect()}catch(e){}if(RC.stream)RC.stream.getTracks().forEach(t=>t.stop());if(RC.ctx)RC.ctx.close().catch(()=>{});RC.src=RC.node=RC.stream=RC.ctx=null;sessBack();micState(false)}
 function recStop(){if(!RC.on)return;const{buf,n,sr,cb}=RC,heard=RC.heard||RC.tap&&RC.peak>.002;RC.tap=false;recKill();RC.buf=[];if(!heard){cb(null,"silent");return}cb(b64(wavOf(to16k(buf,n,sr),16000)))}
 const UA=navigator.userAgent,macApp=/ThanhToeicMac\//.test(UA),inClaude=/\bClaude\//.test(UA),isCr=/Chrome\/|CriOS/.test(UA)&&!inClaude,onMac=!isIOS&&/Macintosh/.test(UA);
-const VER="23/12 18:56";
+const VER="23/12 19:28";
 const micSys=onMac?`Mở <b>Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Micro</b>, bật cho ${macApp?"Thanh TOEIC":isCr?"Chrome":"Safari (hoặc Thanh TOEIC nếu bạn mở từ Dock)"}, rồi mở lại app.`:"Mở phần cài đặt của máy, cho trình duyệt này dùng micro, rồi mở lại app.";
 const micDenied=()=>inClaude?"Bạn đang mở app bên trong Claude, chỗ này không cho dùng micro. Bấm <b>Chép link</b> rồi dán vào Safari hoặc Chrome.":isIOS?"Mở <b>Cài đặt</b> của iPhone, vào <b>Ứng dụng → Safari → Micro</b>, chọn <b>Cho phép</b>, rồi đóng hẳn app và mở lại. Lần chạm mic đầu tiên sau mỗi lần mở app, iPhone có thể hỏi lại, bạn bấm <b>Cho phép</b>. Đã cho phép mà vẫn báo lỗi này thì khởi động lại iPhone.":macApp?micSys:isCr?"Bấm biểu tượng bên trái thanh địa chỉ, bật <b>Micro</b>, rồi tải lại trang. Vẫn không được thì: "+micSys:onMac?"Trên thanh menu, bấm <b>Safari → Cài đặt cho trang web này</b>, phần <b>Micro</b> chọn <b>Cho phép</b>. Vẫn không được thì: "+micSys:micSys;
 const REC_MSG={get denied(){return micDenied()},sys:micSys,get stuck(){return inClaude?micDenied():"Máy chưa mở mic. Nếu có bảng hỏi dùng micro thì bấm <b>Cho phép</b>. Không thấy bảng nào thì: "+micDenied()},nomic:"Máy này không thấy mic nào. Cắm tai nghe có mic hoặc kiểm tra phần âm thanh của máy.",dead:"Mic mở được nhưng không có tiếng nào về. Bạn chạm mic thêm lần nữa. Vẫn vậy thì đóng hẳn app rồi mở lại nhé.",silent:"Mình chưa nghe thấy gì. Nói gần mic hơn, nói xong thì chạm mic lần nữa để gửi."+(onMac?" Vẫn vậy thì xem <b>Cài đặt hệ thống → Âm thanh → Đầu vào</b> đã chọn đúng mic chưa.":""),fail:"Mic đang bận. Đóng ứng dụng khác đang dùng mic (Zoom, Zalo, Meet) rồi thử lại."};
@@ -1125,7 +1126,7 @@ function optHTML(q,qkey){
  const ord=R.order[qkey]||(R.order[qkey]=shuf([0,1,2,3]));const done=R.answered[qkey];
  return `<div class="opts">${ord.map((oi,k)=>{let c="";if(done!==undefined){if(oi===q.a)c="right";else if(oi===done)c="wrong"}
   return `<button class="opt ${c}" data-act="ans" data-q="${esc(qkey)}" data-id="${esc(q.id)}" data-o="${oi}" ${done!==undefined?"disabled":""}><b>${"ABCD"[k]}</b><span>${esc(q.opts[oi])}</span></button>`}).join("")}</div>
-  ${done!==undefined?`<div class="why"><b>${done===q.a?"✓ Đúng rồi!":"✗ Chưa đúng."}</b> ${/-{4,}/.test(q.q)?(trHTML(fillQ(q))||(q.vi?`<span class="mv">${esc(q.vi)}</span>`:""))+`<span class="sep"></span>`:""}${esc(q.why)}</div>`:""}`;
+  ${done!==undefined?`<div class="why"><b>${done===q.a?"✓ Đúng rồi!":"✗ Chưa đúng."}</b> ${/-{4,}/.test(q.q)?(trHTML(fillQ(q))||(q.vi?`<span class="mv">${esc(q.vi)}</span>`:""))+hearB(fillQ(q))+`<span class="sep"></span>`:""}${esc(q.why)}</div>`:""}`;
 }
 const allQ=()=>{const m={};P5.forEach(q=>m[q.id]=q);P6.concat(P7).forEach(p=>p.qs.forEach(q=>m[q.id]={...q,pass:p}));(S.ai||[]).forEach(x=>{if(x.kind==="p5")m[x.id]=x;else x.qs.forEach(q=>m[q.id]={...q,pass:x})});return m};
 const fillQ=q=>q.q.replace(/-{4,}/,q.opts[q.a]);
@@ -1139,7 +1140,6 @@ function vReading(){
   body=`<div class="card" style="max-width:760px"><div class="row" style="justify-content:space-between"><span class="tag">Câu ${R.i+1}/${list.length}${q.id.startsWith("ai")?" · AI":""}</span><span class="small muted">Mục tiêu: dưới 30 giây/câu</span></div>
   <div class="dotsq">${list.map((x,i)=>{const a=S.ans[x.id];return `<button class="${a?(a.c?"y":"n"):""} ${i===R.i?"cur":""}" data-act="r-go" data-i="${i}" aria-label="Câu ${i+1}">${i+1}</button>`}).join("")}</div>
   <div class="q" style="font-size:22px;line-height:1.5">${esc(q.q).replace(/-{4,}/,`<u>${R.answered[q.id]!==undefined?esc(q.opts[q.a]):"&nbsp;"}</u>`)}</div>${optHTML(q,q.id)}
-  ${R.answered[q.id]!==undefined?`<div class="row" style="margin-top:12px"><button class="spk" data-act="say" data-t="${esc(fillQ(q))}">🔊 Nghe cả câu</button><button class="spk" data-act="say" data-r="0.7" data-t="${esc(fillQ(q))}">🐢 Chậm</button></div>`:""}
   <div class="row" style="margin-top:14px;justify-content:space-between"><button data-act="r-prev">← Trước</button><button class="pri" data-act="r-next">Câu tiếp →</button></div></div>
   <p class="small muted">Bài mẫu do AI soạn theo dạng đề TOEIC, không phải đề thi thật.</p>`;
  } else if(R.tab==="p6"||R.tab==="p7"){
@@ -1293,6 +1293,8 @@ function tapMatch(side,k){
 const matchHTML=s=>{const c=(side,k)=>s.gone.includes(k)?"gone":s.a&&s.a[0]===side&&s.a[1]===k?"sel":s.bad&&s.bad.some(b=>b[0]===side&&b[1]===k)?"n":"";
  return `<div class="mt">${s.l.map((k,i)=>`<button class="${c("l",k)}" data-act="mt" data-s="l" data-k="${esc(k)}">${esc(k)}</button><button class="${c("r",s.r[i])}" data-act="mt" data-s="r" data-k="${esc(s.r[i])}">${esc(WM[s.r[i]][3])}</button>`).join("")}</div>`};
 const PRAISE=["Chuẩn rồi!","Tai nhạy đấy!","Đúng luôn!","Ngon lành!","Quá ổn!"];
+const praise=(s,i)=>{const p=PRAISE[i%PRAISE.length];return p==="Tai nhạy đấy!"&&!(/^(lt|lis|type|build)$/.test(s.t)||s.au)?"Chọn đúng rồi!":p};
+const hearB=(t,l)=>`<span class="hr"><button data-act="say" data-t="${esc(t)}">${ic("spk",20)}${l||"Nghe câu"}</button><button data-act="say" data-r="0.7" data-t="${esc(t)}">Nghe chậm</button></span>`;
 const ears=(t,big=true)=>`<div class="ears"><button class="ear" aria-label="Nghe lại" data-act="say" data-t="${esc(t)}">${ic("spk",54)}</button><button class="ear s" data-act="say" data-r="0.7" data-t="${esc(t)}">Chậm</button></div>`;
 function vLesson(){
  const fr=L.fresh?"in":"";L.fresh=false;
@@ -1321,9 +1323,9 @@ function vLesson(){
  else if(s.t==="lt"){q=ltTitle(s);b=ltHTML(s,dn)}
  else if(s.t==="gl"){q=GRAM[s.g].t;b=glHTML(GRAM[s.g]);cta=`<button class="chunk" data-act="l-next">Mình hiểu rồi, làm bài</button>`}
  else if(s.t==="match"){q="Ghép từ với nghĩa";b=matchHTML(s);cta=`<button class="chunk" data-act="l-next" ${s.gone.length===s.l.length?"":"disabled"}>Tiếp tục</button>`}
- const wl=w?`<span class="aw"><strong>${esc(w[0])}</strong> <span class="ip in">${esc(w[1])}</span></span><span class="mv">${esc(w[3])}</span>`:"",sl=t=>`<span class="aw"><strong>${esc(t)}</strong></span>${trHTML(t)}`;
+ const wl=w?`<span class="aw"><strong>${esc(w[0])}</strong> <span class="ip in">${esc(w[1])}</span></span><span class="mv">${esc(w[3])}</span>${s.t==="cloze"?"":hearB(w[0],"Nghe từ")}`:"",sl=t=>`<span class="aw"><strong>${esc(t)}</strong></span>${trHTML(t)}${hearB(t)}`;
  const right=s.t==="lt"?ltWhy(s):s.t==="q"?qWhy(s):s.t==="build"?sl(s.en):s.t==="cloze"?wl+`<span class="sep"></span>`+sl(w[4]):wl;
- const ft=dn?`<div class="ft ${L.ok?"y":"n"}"><div class="fb"><span class="dog"></span><div><b>${L.ok?PRAISE[L.i%PRAISE.length]+(L.combo>=3?" "+L.combo+" câu liền":""):s.again||s.t==="q"||s.t==="lt"?"Chưa đúng, xem lại đáp án nhé":"Chưa đúng, câu này sẽ quay lại"}</b>${right}</div></div><button class="chunk" data-act="l-next">Tiếp tục</button></div>`:cta?`<div class="ft">${cta}</div>`:"";
+ const ft=dn?`<div class="ft ${L.ok?"y":"n"}"><div class="fb"><span class="dog"></span><div><b>${L.ok?praise(s,L.i)+(L.combo>=3?" "+L.combo+" câu liền":""):s.again||s.t==="q"||s.t==="lt"?"Chưa đúng, xem lại đáp án nhé":"Chưa đúng, câu này sẽ quay lại"}</b>${right}</div></div><button class="chunk" data-act="l-next">Tiếp tục</button></div>`:cta?`<div class="ft">${cta}</div>`:"";
  return `<div class="ls"><div class="ltop"><button class="lbk" data-act="l-quit">‹ Quay lại</button><div class="bar"><i style="width:${100*(L.i+(dn?1:0))/L.steps.length}%"></i></div><span class="cb">${L.xp} điểm</span></div>
  <div class="lb ${fr}"><h1 class="lq">${esc(q)}</h1>${b}</div>${ft}</div>`;
 }
@@ -1653,7 +1655,7 @@ function vSpeak(){
  if(K.tab==="coach"&&C.phase!=="pick"&&C.phase!=="end")return `<div class="wrap" style="padding-top:12px">${body}</div>`;
  return `<div class="wrap"><div class="view-head"><h1>Giao tiếp mỗi ngày</h1><p class="muted" style="margin:6px 0 0">Nói chuyện tự do. Phần nói của buổi học nằm ở trang Hôm nay.</p></div>
  <div class="seg">${tabs.map(t=>`<button class="${K.tab===t[0]?"on":""}" data-act="k-tab" data-t="${t[0]}">${t[1]}</button>`).join("")}</div>${envCard()}${errCard()}${body}
- <div class="row" style="margin-top:16px"><button data-act="dg">Kiểm tra mic và coach</button><span class="small muted">Bản 23/12 18:56</span></div></div>`;
+ <div class="row" style="margin-top:16px"><button data-act="dg">Kiểm tra mic và coach</button><span class="small muted">Bản 23/12 19:28</span></div></div>`;
 }
 
 /* ---------- Progress ---------- */
@@ -1686,7 +1688,7 @@ function vProgress(){
    <label>Điểm hiện tại (nếu biết)<input id="f-cur" inputmode="numeric" placeholder="VD: 450" value="${esc(S.cur)}"></label>
    <label>Điểm mục tiêu<input id="f-target" inputmode="numeric" value="${esc(S.target)}"></label></div>
   <h3 style="font-size:19px;margin:20px 0 2px">Giọng đọc bài học</h3>
-  <p class="small muted" style="margin:0">Giọng AI thu sẵn cho mọi từ, câu ví dụ, câu mẫu và câu Part 5 có sẵn. Chạm để đổi và nghe thử. <b>Bản 23/12 18:56</b></p>
+  <p class="small muted" style="margin:0">Giọng AI thu sẵn cho mọi từ, câu ví dụ, câu mẫu và câu Part 5 có sẵn. Chạm để đổi và nghe thử. <b>Bản 23/12 19:28</b></p>
   <div class="vcs">${NV.map(v=>`<button data-act="nv" data-v="${v[0]}" class="${nvId()===v[0]?"on":""}" aria-pressed="${nvId()===v[0]}"><b>${v[1]}</b><small>${v[2]}</small></button>`).join("")}</div>
   <button data-act="atest">Không nghe được? Kiểm tra âm thanh</button><div id="adiag"></div>
   <label class="row" style="margin:10px 0"><input type="checkbox" id="f-snd" style="width:22px;min-height:22px;height:22px" ${S.mute?"":"checked"}> Tiếng báo đúng / sai</label>
@@ -1842,7 +1844,7 @@ function ltHTML(s,dn){
  ${dn&&it.q?`<p class="sen" style="font-size:20px">${esc(it.q[0])}${lpa(it.q[0])}<span class="mv" style="font-size:16px;font-weight:400">${esc(it.q[1])}</span></p>`:""}${s.q?`<p class="sen" style="font-size:20px">${esc(s.q.q)}</p>`:""}<div class="opts ${s.q||dn?"":"abc"}">${op}</div>${dn?"":`<p class="small muted" style="margin:0;text-align:center">${s.q?"Đọc câu hỏi trước rồi nghe sẽ dễ bắt ý hơn.":"Như đề thật: các câu chỉ được đọc lên, không in ra."}</p>`}
  ${dn&&s.last&&s.q?`<div class="why"><b>Lời đoạn nghe</b>${ltLines(it)}</div>`:""}`;
 }
-const ltWhy=s=>`<span class="mv">${esc(s.q?s.q.why:s.it.why)}</span>`;
+const ltWhy=s=>`<span class="mv">${esc(s.q?s.q.why:s.it.why)}</span><span class="hr">${ltBtn(s.it.id)}</span>`;
 function ltMenu(){
  const n=p=>{const ids=LT[p].flatMap(ltIds),d=ids.filter(i=>S.ans[i]);return d.length?`đúng ${d.filter(i=>S.ans[i].c).length}/${d.length} câu đã làm`:"chưa làm"};
  modal(`<h3>Listening theo từng Part</h3><div class="mgrid" style="margin:10px 0 14px">${Object.keys(LPN).map(p=>`<button class="mt1" data-act="lt-go" data-p="${p}"><span>${ic("ear",26)}</span><span><b>${LPN[p][0]}: ${LPN[p][1]}</b><small>${n(p)}</small></span></button>`).join("")}</div><button data-act="ai-help-x">Đóng</button>`);
@@ -1911,7 +1913,7 @@ function tResult(){
  const e=TS.end,ks=Object.keys(SK).filter(k=>e.r[k]),pct=k=>e.r[k][0]/e.r[k][1],lo=Math.min(...ks.map(pct)),wk=ks.filter(k=>pct(k)===lo),bad=TS.items.filter(x=>x.qs.some(q=>TS.ans[q.id]!==0)),nb=bad.reduce((n,x)=>n+x.qs.filter(q=>TS.ans[q.id]!==0).length,0);
  const one=x=>{const w=x.qs.filter(q=>TS.ans[q.id]!==0);return `<div class="card tr1"><span class="tag">${SK[x.s][0]}</span>${x.it?ltBtn(x.it.id):""}${x.it&&x.it.pic?`<img class="p1i" src="img/p1/${x.it.pic}.svg" alt="Tranh của câu này" width="640" height="400">`:""}
   ${x.k==="p"?ltAbc(x.it,TS.ans[x.it.id])+`<p class="small" style="margin:8px 0 0">${TS.ans[x.it.id]===undefined?"Bạn bỏ qua câu này. ":""}${esc(x.it.why)}</p>`:`${x.it?`<details><summary class="small">Lời đoạn nghe</summary>${ltLines(x.it)}</details>`:""}${x.ps?`<details><summary class="small">Đọc lại bài</summary><div class="passage" style="margin-top:8px"><b>${esc(x.ps.title)}</b>\n\n${esc(x.ps.text)}</div></details>`:""}
-  ${w.map(q=>`<div class="tq"><p style="margin:10px 0 6px"><b>${esc(q.q)}</b></p><div class="tl1 n">${TS.ans[q.id]===undefined?"Bạn bỏ qua câu này":"Bạn chọn: "+esc(q.opts[TS.ans[q.id]])}</div><div class="tl1 y">Đáp án: ${esc(q.opts[0])}</div><p class="small" style="margin:6px 0 0">${esc(q.why)}</p></div>`).join("")}`}</div>`};
+  ${w.map(q=>`<div class="tq"><p style="margin:10px 0 6px"><b>${esc(q.q)}</b></p><div class="tl1 n">${TS.ans[q.id]===undefined?"Bạn bỏ qua câu này":"Bạn chọn: "+esc(q.opts[TS.ans[q.id]])}</div><div class="tl1 y">Đáp án: ${esc(q.opts[0])}</div>${/-{4,}/.test(q.q)?hearB(fillQ({...q,a:0})):""}<p class="small" style="margin:6px 0 0">${esc(q.why)}</p></div>`).join("")}`}</div>`};
  return `<div class="wrap" style="max-width:720px"><div class="view-head"><h1>Kết quả của bạn</h1></div><div class="card">${tBars(e.r)}
  ${TS.timed?mAdv(e):`<p style="margin:14px 0 0">${lo===1?"Bạn làm đúng hết. Bài này ngắn và ở mức cơ bản, bạn cứ học theo lộ trình để lên câu khó hơn.":wk.length===ks.length?"Các kỹ năng đang ngang nhau, bạn cứ học đều theo lộ trình.":wk.map(k=>TADV[k]).join(" ")}</p>`}
  <p class="small muted" style="margin:10px 0 0">Đây không phải điểm TOEIC. Bài chỉ có ${TS.items.reduce((n,x)=>n+x.qs.length,0)} câu nên chỉ cho thấy bạn đang mạnh hay yếu ở đâu.</p>
@@ -2048,7 +2050,7 @@ function qHTML(s,dn){
  <div class="opts">${s.ord.map((o,i)=>`<button class="opt ${dn?(o===s.a?"right":o===L.pick?"wrong":""):""}" data-act="l-q" data-o="${o}" ${dn?"disabled":""}><b>${"ABCD"[i]}</b><span>${esc(q.opts[o])}</span></button>`).join("")}</div>${s.au&&dn?`<div class="why"><b>Lời đoạn nghe</b><br>${esc(s.au)}<span class="mv">${esc(s.avi)}</span></div>`:""}`;
 }
 const qTitle=s=>s.au?"Nghe đoạn này rồi trả lời":s.q.pass?(s.q.pass.id.startsWith("p6")?"Chọn đáp án cho chỗ trống":"Đọc rồi trả lời"):"Chọn từ điền vào chỗ trống";
-const qWhy=s=>`${/-{4,}/.test(s.q.q)?`<span class="aw"><strong>${esc(fillQ(s.q))}</strong></span>${trHTML(fillQ(s.q))||(s.q.vi?`<span class="mv">${esc(s.q.vi)}</span>`:"")}<span class="sep"></span>`:""}<span class="mv">${esc(s.q.why)}</span>`;
+const qWhy=s=>`${/-{4,}/.test(s.q.q)?`<span class="aw"><strong>${esc(fillQ(s.q))}</strong></span>${trHTML(fillQ(s.q))||(s.q.vi?`<span class="mv">${esc(s.q.vi)}</span>`:"")}${hearB(fillQ(s.q))}<span class="sep"></span>`:""}<span class="mv">${esc(s.q.why)}</span>${s.au?hearB(s.au,"Nghe lại"):""}`;
 function partEnd(){ /* chân màn hình kết thúc một phần */
  const{n,k}=L.ses,nx=nextPart(n);
  return `<div class="ft">${nx?`<button class="chunk" data-act="ses-part" data-n="${n}" data-k="${nx}">Phần tiếp: ${PN[nx][0]}</button><div class="row" style="justify-content:center;margin-top:10px"><button data-act="ses-home">Nghỉ chút, học tiếp sau</button></div>`:`<button class="chunk" data-act="ses-home">Xong, về trang Hôm nay</button>`}</div>`;
