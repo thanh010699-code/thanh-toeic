@@ -917,13 +917,13 @@ async function recStart(cb){
 function sessBack(){try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}}
 function recKill(){clearTimeout(RC.dog);RC.on=false;RC.cancel=true;try{RC.src&&RC.src.disconnect();RC.node&&RC.node.disconnect()}catch(e){}if(RC.stream)RC.stream.getTracks().forEach(t=>t.stop());if(RC.ctx)RC.ctx.close().catch(()=>{});RC.src=RC.node=RC.stream=RC.ctx=null;sessBack();micState(false)}
 function recStop(){if(!RC.on)return;const{buf,n,sr,cb}=RC,heard=RC.heard||RC.tap&&RC.peak>.002;RC.tap=false;recKill();RC.buf=[];if(!heard){cb(null,"silent");return}cb(b64(wavOf(to16k(buf,n,sr),16000)))}
-const UA=navigator.userAgent,inClaude=/\bClaude\//.test(UA),isCr=/Chrome\/|CriOS/.test(UA)&&!inClaude,onMac=!isIOS&&/Macintosh/.test(UA);
-const VER="23/12 11:46";
-const micSys=onMac?`Mở <b>Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Micro</b>, bật cho ${isCr?"Chrome":"Safari (hoặc Thanh TOEIC nếu bạn mở từ Dock)"}, rồi mở lại app.`:"Mở phần cài đặt của máy, cho trình duyệt này dùng micro, rồi mở lại app.";
-const micDenied=()=>inClaude?"Bạn đang mở app bên trong Claude, chỗ này không cho dùng micro. Bấm <b>Chép link</b> rồi dán vào Safari hoặc Chrome.":isIOS?"Mở <b>Cài đặt</b> của iPhone, vào <b>Ứng dụng → Safari → Micro</b>, chọn <b>Cho phép</b>, rồi đóng hẳn app và mở lại.":isCr?"Bấm biểu tượng bên trái thanh địa chỉ, bật <b>Micro</b>, rồi tải lại trang. Vẫn không được thì: "+micSys:onMac?"Trên thanh menu, bấm <b>Safari → Cài đặt cho trang web này</b>, phần <b>Micro</b> chọn <b>Cho phép</b>. Vẫn không được thì: "+micSys:micSys;
+const UA=navigator.userAgent,macApp=/ThanhToeicMac\//.test(UA),inClaude=/\bClaude\//.test(UA),isCr=/Chrome\/|CriOS/.test(UA)&&!inClaude,onMac=!isIOS&&/Macintosh/.test(UA);
+const VER="23/12 13:16";
+const micSys=onMac?`Mở <b>Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Micro</b>, bật cho ${macApp?"Thanh TOEIC":isCr?"Chrome":"Safari (hoặc Thanh TOEIC nếu bạn mở từ Dock)"}, rồi mở lại app.`:"Mở phần cài đặt của máy, cho trình duyệt này dùng micro, rồi mở lại app.";
+const micDenied=()=>inClaude?"Bạn đang mở app bên trong Claude, chỗ này không cho dùng micro. Bấm <b>Chép link</b> rồi dán vào Safari hoặc Chrome.":isIOS?"Mở <b>Cài đặt</b> của iPhone, vào <b>Ứng dụng → Safari → Micro</b>, chọn <b>Cho phép</b>, rồi đóng hẳn app và mở lại.":macApp?micSys:isCr?"Bấm biểu tượng bên trái thanh địa chỉ, bật <b>Micro</b>, rồi tải lại trang. Vẫn không được thì: "+micSys:onMac?"Trên thanh menu, bấm <b>Safari → Cài đặt cho trang web này</b>, phần <b>Micro</b> chọn <b>Cho phép</b>. Vẫn không được thì: "+micSys:micSys;
 const REC_MSG={get denied(){return micDenied()},sys:micSys,get stuck(){return inClaude?micDenied():"Máy chưa mở mic. Nếu có bảng hỏi dùng micro thì bấm <b>Cho phép</b>. Không thấy bảng nào thì: "+micDenied()},nomic:"Máy này không thấy mic nào. Cắm tai nghe có mic hoặc kiểm tra phần âm thanh của máy.",dead:"Mic mở được nhưng không có tiếng nào về. Đóng hẳn app rồi mở lại nhé.",silent:"Mình chưa nghe thấy gì. Nói gần mic hơn, nói xong thì chạm mic lần nữa để gửi."+(onMac?" Vẫn vậy thì xem <b>Cài đặt hệ thống → Âm thanh → Đầu vào</b> đã chọn đúng mic chưa.":""),fail:"Mic đang bận. Đóng ứng dụng khác đang dùng mic (Zoom, Zalo, Meet) rồi thử lại."};
 /* lỗi ở phần nói nằm yên trên màn hình cho tới lần thử sau, kèm đủ thông tin để chụp một ảnh là biết hỏng ở đâu */
-const envLine=()=>["Bản "+VER,inClaude?"trong Claude":isCr?"Chrome":/Safari/.test(UA)?"Safari":"trình duyệt khác",isIOS?"iPhone":onMac?"Mac":"máy khác",standalone()?"app đã cài":"trang web",G.key?"có khóa":"chưa có khóa"].join(" · ");
+const envLine=()=>["Bản "+VER,inClaude?"trong Claude":macApp?"app Mac":isCr?"Chrome":/Safari/.test(UA)?"Safari":"trình duyệt khác",isIOS?"iPhone":onMac?"Mac":"máy khác",standalone()?"app đã cài":"trang web",G.key?"có khóa":"chưa có khóa"].join(" · ");
 function showErr(title,how,code,raw){LV.err={title,how,code,raw:String(raw||"").split(G.key||"\u0000").join("(khóa)").slice(0,300)};
  setTimeout(()=>{if(cur!=="speak")return;render();const x=$("#spkerr");if(x)x.scrollIntoView({block:"center",behavior:"smooth"})},0)}
 const micErr=c=>showErr(c==="silent"?"Chưa nghe thấy tiếng":"Mic chưa dùng được",REC_MSG[c]||REC_MSG.fail,"mic-"+c,[RC.err,RC.lab&&"mic: "+RC.lab,"âm lượng "+(RC.peak||0).toFixed(4)].filter(Boolean).join(" · "));
@@ -1606,7 +1606,7 @@ function vSpeak(){
  if(K.tab==="coach"&&C.phase!=="pick"&&C.phase!=="end")return `<div class="wrap" style="padding-top:12px">${body}</div>`;
  return `<div class="wrap"><div class="view-head"><h1>Giao tiếp mỗi ngày</h1><p class="muted" style="margin:6px 0 0">Nói chuyện tự do. Phần nói của buổi học nằm ở trang Hôm nay.</p></div>
  <div class="seg">${tabs.map(t=>`<button class="${K.tab===t[0]?"on":""}" data-act="k-tab" data-t="${t[0]}">${t[1]}</button>`).join("")}</div>${envCard()}${errCard()}${body}
- <div class="row" style="margin-top:16px"><button data-act="dg">Kiểm tra mic và coach</button><span class="small muted">Bản 23/12 11:46</span></div></div>`;
+ <div class="row" style="margin-top:16px"><button data-act="dg">Kiểm tra mic và coach</button><span class="small muted">Bản 23/12 13:16</span></div></div>`;
 }
 
 /* ---------- Progress ---------- */
@@ -1638,7 +1638,7 @@ function vProgress(){
    <label>Điểm hiện tại (nếu biết)<input id="f-cur" inputmode="numeric" placeholder="VD: 450" value="${esc(S.cur)}"></label>
    <label>Điểm mục tiêu<input id="f-target" inputmode="numeric" value="${esc(S.target)}"></label></div>
   <h3 style="font-size:19px;margin:20px 0 2px">Giọng đọc bài học</h3>
-  <p class="small muted" style="margin:0">Giọng AI thu sẵn cho mọi từ, câu ví dụ, câu mẫu và câu Part 5 có sẵn. Chạm để đổi và nghe thử. <b>Bản 23/12 11:46</b></p>
+  <p class="small muted" style="margin:0">Giọng AI thu sẵn cho mọi từ, câu ví dụ, câu mẫu và câu Part 5 có sẵn. Chạm để đổi và nghe thử. <b>Bản 23/12 13:16</b></p>
   <div class="vcs">${NV.map(v=>`<button data-act="nv" data-v="${v[0]}" class="${nvId()===v[0]?"on":""}" aria-pressed="${nvId()===v[0]}"><b>${v[1]}</b><small>${v[2]}</small></button>`).join("")}</div>
   <button data-act="atest">Không nghe được? Kiểm tra âm thanh</button><div id="adiag"></div>
   <label class="row" style="margin:10px 0"><input type="checkbox" id="f-snd" style="width:22px;min-height:22px;height:22px" ${S.mute?"":"checked"}> Tiếng báo đúng / sai</label>
@@ -1661,7 +1661,7 @@ function voiceOpts(){
 }
 function showAIHelp(){const k=$('#keycard');if(k){k.scrollIntoView({behavior:'smooth'});toast('Bật coach trước rồi chọn chủ đề nhé.')}}
 /* ---- Cài lên máy, chuyển tiến độ ---- */
-const standalone=()=>navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
+const standalone=()=>macApp||navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
 const isMac=!isIOS&&/Macintosh/.test(navigator.userAgent),isSafari=/Safari/.test(navigator.userAgent)&&!/Chrome|Chromium|CriOS|FxiOS|EdgiOS|Edg\//.test(navigator.userAgent);
 let BIP=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();BIP=e});
 function modal(html){const o=$("#aihelp");if(o)o.remove();const d=document.createElement("div");d.id="aihelp";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.className="modal";d.innerHTML=`<div class="card">${html}</div>`;document.body.appendChild(d);const f=d.querySelector("button,textarea");if(f)f.focus()}
