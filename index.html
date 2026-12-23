@@ -435,6 +435,8 @@ header.top .brand i{width:48px;height:48px;flex:none;border-radius:13px;backgrou
 .tck{align-self:center;position:sticky;top:8px;z-index:3;text-align:center;box-shadow:0 1px 6px rgba(60,20,30,.12);padding:6px 16px;border-radius:999px;background:var(--accbg);color:var(--acc);font-weight:700;font-variant-numeric:tabular-nums}.tck.low{background:#fbe3dd;color:#a3341c}
 .mdt>summary{cursor:pointer;list-style:none}.mdt>summary::-webkit-details-marker{display:none}.mdt>summary small{font-size:15px;font-weight:400}.mdt>summary span::before{content:"▸ ";font-size:15px}.mdt[open]>summary span::before{content:"▾ "}
 .mdt>summary span,.mdt>summary small{white-space:nowrap}@media(max-width:520px){.mdt>summary{gap:10px;margin:18px 0 12px}}
+.ysteps{padding-left:22px;margin:0 0 10px}.ysteps li{margin:8px 0}#ytok{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font:inherit;font-size:16px;background:var(--card);color:inherit}
+.exi{font-size:15px;line-height:1.5;opacity:.8;margin-top:6px}
 </style>
 <style>
 .home{max-width:720px}.hbarx{display:flex;justify-content:space-between;align-items:center;gap:10px 16px;flex-wrap:wrap;margin:22px 0 14px}.hbarx h1{font-size:clamp(27px,5vw,36px);margin:0}
@@ -723,7 +725,7 @@ let SH={id:0,step:-1,gap:false,steps:[],text:""};
 const NV=[["heart","Heart","Giọng Mỹ, nữ · ấm"],["michael","Michael","Giọng Mỹ, nam · trầm"],["emma","Emma","Giọng Anh, nữ · rõ"]];
 const nvId=()=>NV.some(v=>v[0]===S.nv)?S.nv:"heart";
 const CL={tok:0,packs:{},buf:{},end:null,idx:null,node:null,log:[]};
-let AC=null,AU=null;
+let AC=null,AU=null,ACX=false,ACT=Date.now();
 const getJ=u=>fetch(u).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r});
 const clipIdx=()=>CL.idx||(CL.idx=getJ("audio/index.json").then(r=>r.json()).then(j=>{const n={};j.texts.forEach((t,i)=>n[t]=i);return{n,off:j.off,size:j.size}}).catch(e=>{CL.idx=null;throw e}));
 const pack=id=>CL.packs[id]||(CL.packs[id]=getJ("audio/"+id+".mp3").then(r=>r.arrayBuffer()).catch(e=>{delete CL.packs[id];throw e}));
@@ -742,15 +744,22 @@ function kaStart(){if(!isIOS||RC.on||RC.starting)return Promise.resolve();clearT
  return Promise.race([Promise.resolve(e.play()).then(()=>{KA.st="đang chạy"},x=>{KA.st="lỗi "+errT(x)}),new Promise(k=>setTimeout(k,700))])}
 function kaStop(){if(!KA.el)return;clearTimeout(KA.t);KA.t=setTimeout(()=>{try{KA.el.pause()}catch(e){}KA.st="đã nghỉ"},8000)}
 /* iPhone chỉ mở tiếng trong lúc đang chạm: thử lại ở mọi lần chạm cho tới khi bộ phát chạy */
-function unlockAudio(){if(isIOS&&!KA.ok){kaStart().then(()=>{if(KA.st==="đang chạy")KA.ok=true;kaStop()})}const c=getAC();if(!c||c.state==="running")return;try{c.resume().catch(()=>{});const s=c.createBufferSource();s.buffer=c.createBuffer(1,1,22050);s.connect(c.destination);s.start(0)}catch(e){}}
+{const f=()=>{ACX=true};try{navigator.mediaDevices.addEventListener("devicechange",f)}catch(e){}document.addEventListener("visibilitychange",()=>{if(!document.hidden)f()})}
+function acFresh(){if(!isIOS||!AC||CL.node||RC.on||RC.starting)return;const now=Date.now();if(!ACX&&AC.state!=="interrupted"&&now-ACT<15000)return;ACX=false;ACT=now;const o=AC;AC=null;try{o.close().catch(()=>{})}catch(e){}}
+/* cách 2: thẻ audio phải được mở trong lúc chạm */
+function auReady(){if(S.ap!=="el"||AU)return;AU=new Audio();AU.src=kaEl().src;AU.play().catch(()=>{})}
+function unlockAudio(){auReady();acFresh();if(isIOS&&!KA.ok){kaStart().then(()=>{if(KA.st==="đang chạy")KA.ok=true;kaStop()})}const c=getAC();if(!c||c.state==="running")return;try{c.resume().catch(()=>{});const s=c.createBufferSource();s.buffer=c.createBuffer(1,1,22050);s.connect(c.destination);s.start(0)}catch(e){}}
 ["touchend","pointerup","click","keydown"].forEach(ev=>document.addEventListener(ev,unlockAudio,{capture:true,passive:true}));
 function hush(){CL.tok++;if(CL.node){const n=CL.node;CL.node=null;n.onended=null;try{n.stop()}catch(e){}}if(AU)try{AU.pause()}catch(e){}if(CL.end){const f=CL.end;CL.end=null;f()}try{speechSynthesis.cancel()}catch(e){}}
 const decode=b=>new Promise((ok,no)=>{const p=AC.decodeAudioData(b.slice(0),ok,e=>no(e||new Error("decode")));if(p&&p.catch)p.catch(no)});
 async function acReady(){const c=getAC();if(!c)throw new Error("no AudioContext");if(c.state!=="running"){c.resume().catch(()=>{});for(let i=0;i<12&&c.state!=="running";i++)await new Promise(r=>setTimeout(r,60))}if(c.state!=="running")throw new Error("AudioContext "+c.state)}
-async function playWA(c,tok){
+async function playWA(c,tok,test){
+ if(S.ap==="el"&&!test)throw new Error("cách 2");ACT=Date.now();
  await kaStart();await acReady();const buf=CL.buf[c.key]||(CL.buf[c.key]=await decode(c.bytes));if(tok!==CL.tok)return;
- return new Promise(ok=>{const s=AC.createBufferSource();s.buffer=buf;s.connect(AC.destination);CL.node=s;
-  const fin=()=>{if(CL.node===s){CL.node=null;CL.end=null}clearTimeout(t);kaStop();ok()};const t=setTimeout(fin,buf.duration*1000+1500);CL.end=()=>{clearTimeout(t);ok()};s.onended=fin;s.start()});
+ return new Promise((ok,no)=>{const s=AC.createBufferSource();s.buffer=buf;s.connect(AC.destination);CL.node=s;
+  const fin=()=>{if(CL.node===s){CL.node=null;CL.end=null}clearTimeout(t);ACT=Date.now();kaStop();ok()};const t=setTimeout(fin,buf.duration*1000+1500);CL.end=()=>{clearTimeout(t);ok()};s.onended=fin;s.start();
+  /* đồng hồ của bộ phát đứng yên nghĩa là không có tiếng ra: chuyển sang thẻ audio */
+  const x0=AC,t0=AC.currentTime;setTimeout(()=>{if(CL.node!==s||x0.currentTime-t0>.05)return;clearTimeout(t);CL.node=null;CL.end=null;s.onended=null;try{s.stop()}catch(e){}ACX=true;no(new Error("bộ phát đứng yên"))},700)});
 }
 function playEl(c,tok,mime){return new Promise((ok,no)=>{const u=new Uint8Array(c.bytes);let s="";for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));
  if(tok!==CL.tok)return ok();AU=AU||new Audio();CL.end=ok;AU.onended=()=>{CL.end=null;ok()};AU.onerror=()=>{CL.end=null;no(new Error("media "+(AU.error&&AU.error.code)))};
@@ -784,8 +793,9 @@ async function audioTest(){
  const out=[],el=()=>document.getElementById("adiag"),put=(n,v,ok)=>{out.push([n,v,ok]);const d=el();if(d)d.innerHTML=out.map(o=>`<div class="rq small">${o[2]?"✓":"✗"} <b>${esc(o[0])}</b>: ${esc(o[1])}</div>`).join("")};
  hush();unlockAudio();const tok=CL.tok,T="It saves me time on repetitive tasks.";let c=null;
  try{const x=await clipIdx();put("Danh sách giọng",Object.keys(x.n).length+" câu",true);c=await clipBytes(x.n[T],false);put("Tải file giọng",c.bytes.byteLength+" byte",c.bytes.byteLength>1000)}catch(e){put("Tải file giọng",errT(e),false)}
- try{await kaStart();await acReady();put("Bộ phát",AC.state+", chống Im lặng: "+(isIOS?KA.st:"không cần")+", session "+(navigator.audioSession?navigator.audioSession.type:"không có"),true);if(c){const t0=AC.currentTime;await playWA(c,tok);put("Cách 1, Web Audio","đã phát "+(AC.currentTime-t0).toFixed(1)+" giây",AC.currentTime-t0>.5)}}catch(e){put("Cách 1, Web Audio",errT(e),false)}
+ try{await kaStart();await acReady();put("Bộ phát",AC.state+", chống Im lặng: "+(isIOS?KA.st:"không cần")+", session "+(navigator.audioSession?navigator.audioSession.type:"không có"),true);if(c){const t0=AC.currentTime;await playWA(c,tok,1);put("Cách 1, Web Audio","đã phát "+(AC.currentTime-t0).toFixed(1)+" giây",AC.currentTime-t0>.5)}}catch(e){put("Cách 1, Web Audio",errT(e),false)}
  if(c&&tok===CL.tok){await wait(400);try{await playEl(c,tok);put("Cách 2, thẻ audio","đã phát xong",true)}catch(e){put("Cách 2, thẻ audio",errT(e),false)}}
+ if(c&&tok===CL.tok&&el())el().insertAdjacentHTML("beforeend",`<p style="margin:10px 0 6px"><b>App vừa đọc một câu hai lần. Bạn nghe được lần nào?</b></p><div class="row"><button data-act="ap" data-v="">Cả hai lần</button><button data-act="ap" data-v="">Chỉ lần 1</button><button data-act="ap" data-v="el">Chỉ lần 2</button><button data-act="ap" data-v="0">Không lần nào</button></div>`);
  S.atest={at:new Date().toISOString(),out:out.map(o=>(o[2]?"ok ":"LOI ")+o[0]+": "+o[1]),ua:navigator.userAgent.slice(0,160)};save();
 }
 /* tiếng "ting" đúng / sai */
@@ -941,10 +951,10 @@ async function recStart(cb){
  }catch(e){RC.starting=false;if(stream)stream.getTracks().forEach(t=>t.stop());if(ctx)ctx.close().catch(()=>{});sessBack();micUI();const nm=e&&e.name||"",ms=String(e&&e.message||"");RC.err=nm+": "+ms;if(nm!=="Cancel")cb(null,nm==="Stuck"?"stuck":nm==="NotAllowedError"||nm==="SecurityError"?(/system/i.test(ms)?"sys":"denied"):nm==="NotFoundError"?"nomic":"fail")}
 }
 function sessBack(){sess("playback")}
-function recKill(){clearTimeout(RC.dog);RC.on=false;RC.cancel=true;try{RC.src&&RC.src.disconnect();RC.node&&RC.node.disconnect()}catch(e){}if(RC.stream)RC.stream.getTracks().forEach(t=>t.stop());if(RC.ctx)RC.ctx.close().catch(()=>{});RC.src=RC.node=RC.stream=RC.ctx=null;sessBack();micState(false)}
+function recKill(){clearTimeout(RC.dog);RC.on=false;RC.cancel=true;ACX=true;try{RC.src&&RC.src.disconnect();RC.node&&RC.node.disconnect()}catch(e){}if(RC.stream)RC.stream.getTracks().forEach(t=>t.stop());if(RC.ctx)RC.ctx.close().catch(()=>{});RC.src=RC.node=RC.stream=RC.ctx=null;sessBack();micState(false)}
 function recStop(){if(!RC.on)return;const{buf,n,sr,cb}=RC,heard=RC.heard||RC.tap&&RC.peak>.002;RC.tap=false;recKill();RC.buf=[];if(!heard){cb(null,"silent");return}cb(b64(wavOf(to16k(buf,n,sr),16000)))}
 const UA=navigator.userAgent,macApp=/ThanhToeicMac\//.test(UA),inClaude=/\bClaude\//.test(UA),isCr=/Chrome\/|CriOS/.test(UA)&&!inClaude,onMac=!isIOS&&/Macintosh/.test(UA);
-const VER="23/12 15:26";
+const VER="23/12 18:45";
 const micSys=onMac?`Mở <b>Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Micro</b>, bật cho ${macApp?"Thanh TOEIC":isCr?"Chrome":"Safari (hoặc Thanh TOEIC nếu bạn mở từ Dock)"}, rồi mở lại app.`:"Mở phần cài đặt của máy, cho trình duyệt này dùng micro, rồi mở lại app.";
 const micDenied=()=>inClaude?"Bạn đang mở app bên trong Claude, chỗ này không cho dùng micro. Bấm <b>Chép link</b> rồi dán vào Safari hoặc Chrome.":isIOS?"Mở <b>Cài đặt</b> của iPhone, vào <b>Ứng dụng → Safari → Micro</b>, chọn <b>Cho phép</b>, rồi đóng hẳn app và mở lại. Lần chạm mic đầu tiên sau mỗi lần mở app, iPhone có thể hỏi lại, bạn bấm <b>Cho phép</b>. Đã cho phép mà vẫn báo lỗi này thì khởi động lại iPhone.":macApp?micSys:isCr?"Bấm biểu tượng bên trái thanh địa chỉ, bật <b>Micro</b>, rồi tải lại trang. Vẫn không được thì: "+micSys:onMac?"Trên thanh menu, bấm <b>Safari → Cài đặt cho trang web này</b>, phần <b>Micro</b> chọn <b>Cho phép</b>. Vẫn không được thì: "+micSys:micSys;
 const REC_MSG={get denied(){return micDenied()},sys:micSys,get stuck(){return inClaude?micDenied():"Máy chưa mở mic. Nếu có bảng hỏi dùng micro thì bấm <b>Cho phép</b>. Không thấy bảng nào thì: "+micDenied()},nomic:"Máy này không thấy mic nào. Cắm tai nghe có mic hoặc kiểm tra phần âm thanh của máy.",dead:"Mic mở được nhưng không có tiếng nào về. Bạn chạm mic thêm lần nữa. Vẫn vậy thì đóng hẳn app rồi mở lại nhé.",silent:"Mình chưa nghe thấy gì. Nói gần mic hơn, nói xong thì chạm mic lần nữa để gửi."+(onMac?" Vẫn vậy thì xem <b>Cài đặt hệ thống → Âm thanh → Đầu vào</b> đã chọn đúng mic chưa.":""),fail:"Mic đang bận. Đóng ứng dụng khác đang dùng mic (Zoom, Zalo, Meet) rồi thử lại."};
@@ -1183,6 +1193,7 @@ const trHTML=en=>{const x=sInfo(en);return x?`${ipHTML(x[0])}<span class="mv">${
 let L=null;
 const pickN=(a,n)=>shuf(a).slice(0,n);
 const others=(w,n)=>{const o=W.filter(x=>x[0]!==w[0]&&x[3]!==w[3]);const a=shuf(o.filter(x=>x[2]===w[2]&&x[5]!==w[5]));return a.concat(shuf(o.filter(x=>!a.includes(x)))).slice(0,n)};
+const exI=w=>{const i=sInfo(w[4]);return i&&i[0]?`<div class="exi">/${esc(i[0])}/</div>`:""};
 const inEx=w=>w[4].match(new RegExp("\\b"+reEsc(w[0]).replace(/y$/,"(?:y|ie)")+"\\w*","i"));
 const bare=s=>/[AP]\.M\.$/.test(s)?s:s.replace(/[.?!]$/,"");
 function step(t,k){
@@ -1285,7 +1296,7 @@ function vLesson(){
  if(s.t==="meet"){
   const m=inEx(w),ex=m?esc(w[4].slice(0,m.index))+"<b>"+esc(m[0])+"</b>"+esc(w[4].slice(m.index+m[0].length)):esc(w[4]);
   q="Từ mới: nghe rồi đọc to theo";
-  b=`<div class="meet"><div class="w">${esc(w[0])}</div><div style="opacity:.85;margin-top:6px">${esc(w[1])} · ${esc(w[2])}</div><div class="m">${esc(w[3])}</div><div class="e">${ex}</div><div style="opacity:.85;margin-top:8px;font-size:15px">${esc((sInfo(w[4])||["",""])[1])}</div>
+  b=`<div class="meet"><div class="w">${esc(w[0])}</div><div style="opacity:.85;margin-top:6px">${esc(w[1])} · ${esc(w[2])}</div><div class="m">${esc(w[3])}</div><div class="e">${ex}</div>${exI(w)}<div style="opacity:.85;margin-top:8px;font-size:15px">${esc((sInfo(w[4])||["",""])[1])}</div>
   <div class="row"><button data-act="say" data-t="${esc(w[0])}">Nghe từ</button><button data-act="say" data-t="${esc(w[4])}">Nghe câu</button><button data-act="say" data-r="0.7" data-t="${esc(w[4])}">Câu chậm</button></div></div>`;
   cta=`<button class="chunk" data-act="l-next">Mình đọc theo rồi</button>`;
  }else if(s.t==="lis"){q="Bạn nghe thấy từ nào?";b=ears(s.w)+ch()}
@@ -1371,7 +1382,7 @@ function vWords(){
   <div class="fcard" data-act="flip">
    <div class="small" style="opacity:.7">${esc(TOPICS.find(t=>t[0]===w[5])[1])} · ${V.i+1}/${V.q.length}${!wst(w[0]).b?" · từ mới":""}</div>
    <div class="w">${esc(w[0])}</div><div class="ipa">${esc(w[1])} · ${esc(w[2])}</div>
-   ${V.flip?`<div class="vi">${esc(w[3])}</div><div class="ex">“${esc(w[4])}”</div>`:`<div class="small" style="opacity:.7;margin-top:10px">Đoán nghĩa trong đầu, rồi chạm để lật thẻ</div>`}
+   ${V.flip?`<div class="vi">${esc(w[3])}</div><div class="ex">“${esc(w[4])}”</div>${exI(w)}`:`<div class="small" style="opacity:.7;margin-top:10px">Đoán nghĩa trong đầu, rồi chạm để lật thẻ</div>`}
    <div class="row" style="justify-content:center;margin-top:8px"><button class="spk" data-act="say" data-t="${esc(w[0])}">🔊 Từ</button>${V.flip?`<button class="spk" data-act="say" data-t="${esc(w[4])}">🔊 Câu ví dụ</button>`:""}</div>
   </div>
   ${V.flip?`<div class="grade"><button class="g1" data-act="grade" data-g="1">Chưa nhớ<small>ôn lại ngay</small></button><button data-act="grade" data-g="2">Hơi nhớ<small>ngày mai</small></button><button class="g3" data-act="grade" data-g="3">Nhớ rồi<small>giãn lịch ôn</small></button></div>`:`<button class="pri" style="width:100%;margin-top:14px" data-act="flip">Lật thẻ</button>`}
@@ -1382,7 +1393,7 @@ function vWords(){
  <p class="small muted" style="margin:10px 0 0">Từ mới được học dần theo từng buổi trong lộ trình. Chỗ này để tra và nghe lại.</p>
  <div class="row" style="margin:8px 0 12px"><input id="wfind" placeholder="Tìm từ hoặc nghĩa…" value="${esc(V.find)}" style="max-width:320px"></div>
  <div class="chips" style="margin-bottom:12px"><button class="${V.topic==="all"?"on":""}" data-act="topic" data-t="all">Tất cả</button>${TOPICS.map(t=>`<button class="${V.topic===t[0]?"on":""}" data-act="topic" data-t="${t[0]}">${t[1]}</button>`).join("")}</div>
- <div class="wlist">${list.map(w=>{const b=wst(w[0]).b;return `<div class="wi"><div class="h"><b>${esc(w[0])}</b><span class="dots">${[1,2,3,4,5].map(i=>`<i class="${b>=i?"on":""}"></i>`).join("")}</span></div><div class="small muted">${esc(w[1])} · ${esc(w[2])} · ${esc(w[3])}</div><div class="small" style="margin-top:4px">${esc(w[4])}</div><button class="spk small" style="margin-top:6px;min-height:36px" data-act="say" data-t="${esc(w[0])}. ${esc(w[4])}">🔊</button></div>`}).join("")}</div>
+ <div class="wlist">${list.map(w=>{const b=wst(w[0]).b;return `<div class="wi"><div class="h"><b>${esc(w[0])}</b><span class="dots">${[1,2,3,4,5].map(i=>`<i class="${b>=i?"on":""}"></i>`).join("")}</span></div><div class="small muted">${esc(w[1])} · ${esc(w[2])} · ${esc(w[3])}</div><div class="small" style="margin-top:4px">${esc(w[4])}</div>${exI(w)}<button class="spk small" style="margin-top:6px;min-height:36px" data-act="say" data-t="${esc(w[0])}. ${esc(w[4])}">🔊</button></div>`}).join("")}</div>
  <p class="small muted">Bộ ${W.length} từ do AI chọn theo các chủ đề hay gặp trong TOEIC. Phiên âm theo giọng Mỹ.</p></div>`;
 }
 
@@ -1634,7 +1645,7 @@ function vSpeak(){
  if(K.tab==="coach"&&C.phase!=="pick"&&C.phase!=="end")return `<div class="wrap" style="padding-top:12px">${body}</div>`;
  return `<div class="wrap"><div class="view-head"><h1>Giao tiếp mỗi ngày</h1><p class="muted" style="margin:6px 0 0">Nói chuyện tự do. Phần nói của buổi học nằm ở trang Hôm nay.</p></div>
  <div class="seg">${tabs.map(t=>`<button class="${K.tab===t[0]?"on":""}" data-act="k-tab" data-t="${t[0]}">${t[1]}</button>`).join("")}</div>${envCard()}${errCard()}${body}
- <div class="row" style="margin-top:16px"><button data-act="dg">Kiểm tra mic và coach</button><span class="small muted">Bản 23/12 15:26</span></div></div>`;
+ <div class="row" style="margin-top:16px"><button data-act="dg">Kiểm tra mic và coach</button><span class="small muted">Bản 23/12 18:45</span></div></div>`;
 }
 
 /* ---------- Progress ---------- */
@@ -1667,7 +1678,7 @@ function vProgress(){
    <label>Điểm hiện tại (nếu biết)<input id="f-cur" inputmode="numeric" placeholder="VD: 450" value="${esc(S.cur)}"></label>
    <label>Điểm mục tiêu<input id="f-target" inputmode="numeric" value="${esc(S.target)}"></label></div>
   <h3 style="font-size:19px;margin:20px 0 2px">Giọng đọc bài học</h3>
-  <p class="small muted" style="margin:0">Giọng AI thu sẵn cho mọi từ, câu ví dụ, câu mẫu và câu Part 5 có sẵn. Chạm để đổi và nghe thử. <b>Bản 23/12 15:26</b></p>
+  <p class="small muted" style="margin:0">Giọng AI thu sẵn cho mọi từ, câu ví dụ, câu mẫu và câu Part 5 có sẵn. Chạm để đổi và nghe thử. <b>Bản 23/12 18:45</b></p>
   <div class="vcs">${NV.map(v=>`<button data-act="nv" data-v="${v[0]}" class="${nvId()===v[0]?"on":""}" aria-pressed="${nvId()===v[0]}"><b>${v[1]}</b><small>${v[2]}</small></button>`).join("")}</div>
   <button data-act="atest">Không nghe được? Kiểm tra âm thanh</button><div id="adiag"></div>
   <label class="row" style="margin:10px 0"><input type="checkbox" id="f-snd" style="width:22px;min-height:22px;height:22px" ${S.mute?"":"checked"}> Tiếng báo đúng / sai</label>
@@ -1675,7 +1686,7 @@ function vProgress(){
   <p class="small muted" style="margin:6px 0">Câu coach vừa soạn được đọc bằng giọng AI. Khi hết lượt miễn phí hoặc mất mạng, app dùng giọng này.</p>
   <div class="form"><label>Giọng<select id="f-voice">${voiceOpts()}</select></label><label>&nbsp;<button type="button" data-act="v-test">🔊 Nghe thử</button></label></div></details>
   <h3 style="font-size:19px;margin:20px 0 4px">Coach AI</h3>${G.key?`<div class="row"><span>Đang bật trên máy này.</span><button data-act="g-del">Xóa khóa</button></div>`:`<div class="row"><span>Chưa bật.</span><button data-act="g-go">Bật coach</button></div>`}
-  ${moveCard()}
+  ${syncCard()}
   <div class="row" style="margin-top:12px"><button class="pri" data-act="saveset">Lưu cài đặt</button>
    ${confirmReset?`<span class="small">Xóa toàn bộ tiến độ? Không hoàn tác được.</span><button data-act="reset2" style="border-color:var(--bad);color:var(--bad)">Xóa hết</button><button data-act="reset0">Hủy</button>`:`<button data-act="reset1">Làm lại từ đầu</button>`}</div>
   <p class="small muted">Ngày thi mặc định là 23/5/2027 để tạm tính lộ trình. Hãy đổi thành ngày bạn đăng ký thật (xem lịch thi trên trang IIG Việt Nam). ${S.cur&&S.target?`Khoảng cách cần tăng: ${Math.max(0,(+S.target)-(+S.cur))} điểm.`:""}</p>
@@ -1704,7 +1715,8 @@ function installHelp(){
  :`<p>Bạn chép link rồi mở bằng ${isMac?"Safari hoặc Chrome":"Chrome"}, sau đó bấm <b>Cài app</b> lần nữa.</p><div class="row"><button class="pri" data-act="cp-link">Chép link</button></div>`;
  modal(`<h3>Cách cài Thanh TOEIC lên máy</h3>${s}${!isIOS&&isCr?`<p class="small muted">Tiến độ và coach trong Chrome này dùng chung với app đã cài, bạn không phải nhập lại.</p>`:keepNote}<button${/cp-link/.test(s)?"":` class="pri"`} data-act="ai-help-x">Đã hiểu</button>`)}
 const pipe=async(bytes,s)=>new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(s)).arrayBuffer());
-async function progExport(){const o=JSON.parse(JSON.stringify(S));["caps","diag","atest"].forEach(k=>delete o[k]);const z=await pipe(new TextEncoder().encode(JSON.stringify(o)),new CompressionStream("deflate-raw"));return "TT1."+b64(z.buffer)}
+async function progExport(){const o=JSON.parse(JSON.stringify(S));["caps","diag","atest","sv","ap"].forEach(k=>delete o[k]);return progPack(o)}
+async function progPack(o){const z=await pipe(new TextEncoder().encode(JSON.stringify(o)),new CompressionStream("deflate-raw"));return "TT1."+b64(z.buffer)}
 async function progRead(t){const m=/TT1\.([A-Za-z0-9+/=\s]+)/.exec(t);if(!m)throw 0;const s=atob(m[1].replace(/\s/g,"")),b=Uint8Array.from(s,c=>c.charCodeAt(0));const o=JSON.parse(new TextDecoder().decode(await pipe(b,new DecompressionStream("deflate-raw"))));if(!o||o.v!==1||typeof o.words!=="object"||typeof o.days!=="object")throw 0;return o}
 /* gộp, không ghi đè: dán hai lần cũng không cộng dồn */
 function progMerge(r){
@@ -1723,9 +1735,8 @@ function progMerge(r){
  {const l=tests(),h=new Set(l.map(x=>JSON.stringify(x)));(Array.isArray(r.tests)?r.tests:[]).forEach(x=>{if(x&&x.r&&x.d&&!h.has(JSON.stringify(x)))l.push(x)});l.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);if(r.t0x)S.t0x=1}
  S.imp=today();save();
 }
-const moveCard=()=>`<h3 style="font-size:19px;margin:20px 0 4px">Chuyển tiến độ</h3><p class="small muted" style="margin:0 0 8px">Tiến độ nằm trong máy này. Muốn dùng trên máy khác hay cất bản dự phòng thì chép mã rồi dán vào app bên kia.</p><div class="row"><button data-act="p-in">Dán mã tiến độ</button><button data-act="p-out">Chép mã của máy này</button></div>`;
 function vWelcome(){if(S.hello||S.imp||Object.keys(S.words).length>1)return "";
- return `<section class="sec"><div class="wrap"><div class="card" style="max-width:820px"><h3 style="font-size:20px;margin-bottom:6px">Mới cài app?</h3><p style="margin:0 0 12px">Dán mã tiến độ để học tiếp từ chỗ cũ, rồi bật coach để luyện nói.</p><div class="row"><button class="pri" data-act="p-in">Dán mã tiến độ</button>${G.key?"":`<button data-act="g-go">Bật coach</button>`}<button data-act="p-skip">Bỏ qua</button></div></div></div></section>`}
+ return `<section class="sec"><div class="wrap"><div class="card" style="max-width:820px"><h3 style="font-size:20px;margin-bottom:6px">Mới cài app?</h3><p style="margin:0 0 12px">Đã học trên máy khác thì bật đồng bộ để lấy tiến độ về.</p><div class="row">${Y.tok?"":`<button class="pri" data-act="y-set">Bật đồng bộ</button>`}<button data-act="p-in">Dán mã tiến độ</button>${G.key?"":`<button data-act="g-go">Bật coach</button>`}<button data-act="p-skip">Bỏ qua</button></div></div></div></section>`}
 const lastTopic=()=>{const s=coach().sessions,l=s[s.length-1];return CTOP.find(x=>l&&x.vi===l.topic)||CTOP[0]};
 /* ---- Nút quay lại: lùi từng bước, hết bước thì về màn hình trước đó ---- */
 const HS=[];let hsBack=false;
@@ -2055,7 +2066,7 @@ function vHome(){
   <button style="width:100%;margin-top:14px" data-act="ses-part" data-n="${n}" data-k="w">Còn sức thì học trước buổi ${n}</button></div>`
   :sesCard(n,dayN(T)+(rest?" · ngày nghỉ, học thêm nếu bạn thích":""));
  return `<div class="wrap home"><div class="hbarx"><h1>${dn?"Giỏi lắm, Thanh!":"Hôm nay học gì?"}</h1><div class="row"><span class="pill"><b>${streak()}</b> ngày liên tiếp</span>${left>0?`<span class="pill"><b>${left}</b> ngày tới kỳ thi</span>`:""}</div></div>
- ${vWelcome()||vT0()}
+ ${yWarn()}${vWelcome()||vT0()}
  ${late?`<p class="small muted" style="margin:0 0 10px">Mấy hôm nghỉ không bị dồn bài: cả lịch đã tự lùi, hôm nay bạn học tiếp buổi ${n}.</p>`:""}
  ${main}
  <h2 class="sh">Sắp tới</h2><div class="nexts">${list.filter(x=>x.n>n).slice(0,3).map(x=>`<div><span class="small muted">${dayN(x.date)}</span><b>Buổi ${x.n}</b><span class="small">${esc(isReview(x.n)?"Ôn tập":sWords(x.n).join(", "))}</span></div>`).join("")}</div>
@@ -2080,7 +2091,7 @@ function vPlan(){
 }
 function sesModal(n){
  if(isReview(n)){location.hash="#home";return}
- const c=curN();modal(`<span class="tag">Buổi ${n}</span><h3 style="margin-top:8px">${esc(sName(n))}</h3>${sWords(n).map(w=>`<div class="rq"><b>${esc(w)}</b> ${sayBtn(w)} <span class="small muted">${esc(WM[w][3])}</span><div class="small">${esc(WM[w][4])} ${sayBtn(WM[w][4])}</div></div>`).join("")}<div class="row" style="margin-top:12px">${n===c?`<button class="pri" data-act="ses-home">Học buổi này</button>`:n<c?`<button class="pri" data-act="ses-part" data-n="${n}" data-k="s">Nói lại với coach</button>`:""}<button data-act="ai-help-x">Đóng</button></div>`);
+ const c=curN();modal(`<span class="tag">Buổi ${n}</span><h3 style="margin-top:8px">${esc(sName(n))}</h3>${sWords(n).map(w=>`<div class="rq"><b>${esc(w)}</b> ${sayBtn(w)} <span class="small muted">${esc(WM[w][3])}</span><div class="small">${esc(WM[w][4])} ${sayBtn(WM[w][4])}</div>${exI(WM[w])}</div>`).join("")}<div class="row" style="margin-top:12px">${n===c?`<button class="pri" data-act="ses-home">Học buổi này</button>`:n<c?`<button class="pri" data-act="ses-part" data-n="${n}" data-k="s">Nói lại với coach</button>`:""}<button data-act="ai-help-x">Đóng</button></div>`);
 }
 /* ---- trang Luyện thêm ---- */
 function vMore(){
@@ -2129,6 +2140,7 @@ document.addEventListener("click",e=>{
  const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;
  if(L&&(a.startsWith("l-")||a==="mt")){lessonAct(a,b);return}
  if(a==="atest"){audioTest();return}
+ if(a==="ap"){const v=b.dataset.v;if(v==="0"){modal(`<h3>Chưa có tiếng</h3><ol><li>Bấm nút tăng âm lượng trong lúc app đang đọc. iPhone giữ âm lượng riêng cho tai nghe Bluetooth.</li><li>Mở Trung tâm điều khiển, chạm biểu tượng phát âm thanh, kiểm tra đang chọn đúng tai nghe.</li><li>Đóng hẳn app, nối tai nghe trước rồi mở lại app.</li></ol><button class="pri" data-act="ai-help-x">Đã hiểu</button>`);return}if(v)S.ap=v;else delete S.ap;save();toast(v?"Từ giờ app phát theo cách 2 trên máy này.":"Đã nhớ. App phát như bình thường.");return}
  if(a==="lesson"){startLesson();return}
  if(a==="stop"){const k=b.dataset.k;if(k==="words")startLesson();else if(k==="listen")startListen();else location.hash="#"+k;return}
  if(a==="game"){const g=b.dataset.g;if(g==="listen")startListen();else if(g==="race")startMatch();else if(g==="reflex"){K.tab="reflex";location.hash="#speak"}else{if(location.hash!=="#words"){location.hash="#words";setTimeout(()=>startStudy("flash"),30)}else startStudy("flash")}return}
@@ -2179,6 +2191,109 @@ document.addEventListener("click",e=>{
  else if(a==="reset1"){confirmReset=true;render()}else if(a==="reset0"){confirmReset=false;render()}
  else if(a==="reset2"){const keep={exam:S.exam,cur:S.cur,target:S.target,plan:{on:pln().on,ses:{}}};S=Object.assign(def(),keep);confirmReset=false;R.answered={};save();toast("Đã làm lại từ đầu");render()}
 });
+/* ================= TỰ ĐỒNG BỘ: tiến độ nằm trong một kho riêng tư ở GitHub của người học ================= */
+/* Mỗi máy nhớ bản gốc (base) của lần đồng bộ trước. Khi gộp, chỉ những gì đổi so với bản gốc mới được tính, nên hai máy học cùng ngày vẫn cộng đúng. */
+const YK="thanh-toeic-sync",YO=/\.github\.io$/.test(location.hostname)?location.hostname.split(".")[0]:"thanh010699-code",YR="thanh-toeic-tien-do",YA="https://api.github.com/repos/"+YO+"/"+YR,YF=YA+"/contents/tien-do.json";
+const YNEW="https://github.com/new?name="+YR+"&visibility=private",YTOK="https://github.com/settings/personal-access-tokens/new?name=Thanh+TOEIC&contents=write&expires_in=366";
+let Y={tok:""};try{Y=Object.assign(Y,JSON.parse(localStorage.getItem(YK)||"{}"))}catch(e){}
+if(Y.tok&&S.sv!==Y.sha){Y.base=null;Y.sha=""}/* hai bản lưu lệch nhau: gộp thận trọng như máy mới */
+const YL=["caps","diag","atest","mute","nv","voice","ap","shadowN","at","hello","imp","sv"];/* chỉ thuộc về từng máy */
+const yStore=()=>{try{localStorage.setItem(YK,JSON.stringify(Y))}catch(e){}};
+const yClean=()=>{const o=JSON.parse(JSON.stringify(S));YL.forEach(k=>delete o[k]);return o};
+/* so theo nội dung, không theo thứ tự khóa, để hai máy không gửi qua gửi lại cùng một dữ liệu */
+const yKey=(k,v)=>v&&typeof v==="object"&&!Array.isArray(v)?Object.keys(v).sort().reduce((o,x)=>(o[x]=v[x],o),{}):v;
+const yEq=(a,b)=>a===b||JSON.stringify(a,yKey)===JSON.stringify(b,yKey);
+function yMerge(l,r,b){
+ const first=!b,num=x=>+x||0,has=(o,k)=>o&&Object.prototype.hasOwnProperty.call(o,k);b=b||{exam:def().exam,cur:def().cur,target:def().target};
+ const pick=(x,y,z,win)=>yEq(x,z)?y:yEq(y,z)||yEq(x,y)?x:win?win(x,y):x;
+ const add=(x,y,z)=>first?Math.max(num(x),num(y)):Math.max(0,num(x)+num(y)-num(z));
+ const map=(x,y,z,f)=>{x=x||{};y=y||{};z=z||{};const o={};for(const k of new Set([...Object.keys(x),...Object.keys(y)])){if(k==="__proto__")continue;const v=f(x[k],y[k],z[k],k);if(v!==undefined)o[k]=v}return o};
+ /* một bên đã xoá (làm lại từ đầu) mà bên kia không đổi gì từ lần trước thì xoá thật */
+ const one=(x,y,z,f)=>x===undefined?(z!==undefined&&yEq(y,z)?undefined:y):y===undefined?(z!==undefined&&yEq(x,z)?undefined:x):f(x,y,z);
+ const uni=(x,y,z,key)=>{x=Array.isArray(x)?x:[];y=Array.isArray(y)?y:[];z=new Set((Array.isArray(z)?z:[]).map(key));const h=new Set(y.map(key)),g=new Set(x.map(key));return y.filter(i=>g.has(key(i))||!z.has(key(i))).concat(x.filter(i=>!h.has(key(i))&&!z.has(key(i))))};
+ const js=x=>JSON.stringify(x,yKey),o={...l};
+ for(const k in r)if(!YL.includes(k)&&k!=="__proto__")o[k]=pick(l[k],r[k],b[k]);
+ for(const k in l)if(!has(r,k)&&has(b,k)&&yEq(l[k],b[k]))delete o[k];
+ o.words=map(l.words,r.words,b.words,(x,y,z)=>one(x,y,z,(x,y,z)=>pick(x,y,z,(p,q)=>num(p.n)!==num(q.n)?num(p.n)>num(q.n)?p:q:String(p.due)>=String(q.due)?p:q)));
+ o.ans=map(l.ans,r.ans,b.ans,(x,y,z)=>one(x,y,z,(x,y,z)=>pick(x,y,z,(p,q)=>String(q.t)>String(p.t)?q:p)));
+ o.days=map(l.days,r.days,b.days,(x,y,z)=>one(x,y,z,(x,y,z)=>map(x,y,z,add)));
+ o.xp=add(l.xp,r.xp,b.xp);o.mb=Math.max(num(l.mb),num(r.mb));o.start=pick(l.start,r.start,b.start,(x,y)=>[x,y].filter(Boolean).sort()[0]);
+ o.ai=uni(l.ai,r.ai,b.ai,x=>x&&x.id);o.tests=uni(l.tests,r.tests,b.tests,js).sort((p,q)=>p.d<q.d?-1:p.d>q.d?1:0);
+ const lc=l.coach||{},rc=r.coach||{},bc=b.coach||{};
+ o.coach={...rc,...lc,tags:map(lc.tags,rc.tags,bc.tags,add),sessions:uni(lc.sessions,rc.sessions,bc.sessions,js)};
+ const lp=l.plan||{},rp=r.plan||{},bp=b.plan||{on:[1,2,3,4,5]};
+ o.plan={on:pick(lp.on||bp.on,rp.on||bp.on,bp.on),ses:map(lp.ses,rp.ses,bp.ses,(x,y,z)=>one(x,y,z,(x,y,z)=>({...pick(x,y,z),...["p","sk"].reduce((a,k)=>(x[k]||y[k]?a[k]={...y[k],...x[k]}:0,a),{}),...(x.done||y.done?{done:[x.done,y.done].filter(Boolean).sort()[0]}:{})})))};
+ return o;
+}
+const yHead=()=>({Authorization:"Bearer "+Y.tok,Accept:"application/vnd.github+json"});
+const yErr=s=>Object.assign(new Error("github "+s),{st:s});
+async function yGet(){
+ const r=await fetch(YF,{headers:yHead(),cache:"no-store"});if(r.status===404)return null;if(!r.ok)throw yErr(r.status);
+ const j=await r.json(),f=JSON.parse(atob(String(j.content||"").replace(/\s/g,"")));const s=await progRead(f.z);YL.forEach(k=>delete s[k]);return{sha:j.sha,dev:f.dev||{},s};
+}
+/* nhận bản trên GitHub về, gộp vào máy này */
+async function yPull(){
+ const g=await yGet();
+ if(!g){Y.sha="";Y.base=null;Y.map={};Y.pend={};S.sv="";yStore();return}
+ const ack=g.dev[Y.dev]||0;for(const q in Y.pend||{})if(+q<=ack){if(+q===ack)Y.base=Y.pend[q];delete Y.pend[q]}/* lần gửi trước đã tới nơi dù máy chưa kịp nhận trả lời */
+ if(g.sha!==Y.sha){const m=yMerge(yClean(),g.s,Y.base),was=yClean();for(const k in S)if(!YL.includes(k)&&!(k in m))delete S[k];Object.assign(S,m);Y.sha=g.sha;Y.base=g.s;Y.map=g.dev;if(!yEq(yClean(),was))yDraw=1}
+ S.sv=Y.sha;yStore();try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}
+}
+async function yPush(quick){
+ const x=yClean();if(Y.base&&yEq(x,Y.base))return true;
+ const z=await progPack(x),q=Y.seq=(Y.seq||0)+1,dev={...Y.map,[Y.dev]:q},body=JSON.stringify({message:"Tiến độ "+today(),content:btoa(JSON.stringify({v:1,dev,z})),...(Y.sha?{sha:Y.sha}:{})});
+ Y.pend=Y.pend||{};Y.pend[q]=x;const old=Object.keys(Y.pend).map(Number).sort((a,b)=>a-b);while(old.length>2)delete Y.pend[old.shift()];yStore();
+ const r=await fetch(YF,{method:"PUT",headers:{...yHead(),"Content-Type":"application/json"},body,...(quick&&body.length<6e4?{keepalive:true}:{})});
+ if(r.status===409||r.status===422){delete Y.pend[q];yStore();return false}
+ if(!r.ok){delete Y.pend[q];yStore();throw yErr(r.status)}
+ const j=await r.json();Y.pend={};Y.base=x;Y.sha=j.content.sha;Y.map=dev;S.sv=Y.sha;yStore();try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}return true;
+}
+let yBusy=false,yT=null,yDraw=0,yAgain=false;
+/* đang làm bài thì không vẽ lại màn hình, dữ liệu mới hiện ra ở lần chuyển trang sau */
+function yShow(){const e=$("#syst");if(e)e.innerHTML=ySt();if(!yDraw)return;const f=document.activeElement;if(L||TS||$("#aihelp")||!["home","plan","more","progress"].includes(cur)||f&&/INPUT|SELECT|TEXTAREA/.test(f.tagName))return;yDraw=0;const y=scrollY;render();scrollTo(0,y)}
+async function ySync(quick){
+ if(!Y.tok)return;if(yBusy){yAgain=true;return}yBusy=true;clearTimeout(yT);yT=null;const e0=Y.err||"";
+ try{
+  let ok=false;for(let i=0;i<4&&!ok;i++){if(!(quick&&!i&&Y.sha&&!Object.keys(Y.pend||{}).length))await yPull();ok=await yPush(quick)}
+  if(!ok)throw yErr(409);Y.at=Date.now();Y.err="";
+ }catch(e){Y.err=e&&e.st===401?"key":e&&e.st===403?"perm":e&&e.st===404?"repo":e&&e.st?"srv":navigator.onLine===false||e instanceof TypeError?"net":"bad"}
+ yBusy=false;if(!Y.tok)return;if((Y.err||"")!==e0)yDraw=1;yStore();yShow();if(yAgain){yAgain=false;yLater(15e3)}
+}
+const yLater=ms=>{if(!yT)yT=setTimeout(()=>ySync(),ms)};
+const save0=save;save=function(){save0();if(Y.tok)yLater(2e4)};
+document.addEventListener("visibilitychange",()=>{if(Y.tok)ySync(document.hidden)});
+addEventListener("online",()=>ySync());setInterval(()=>{if(!document.hidden)ySync()},18e4);setTimeout(()=>ySync(),900);
+/* ---- màn hình ---- */
+const YE={key:"Mã GitHub đã hết hạn hoặc bị xoá. Bấm Thiết lập lại để dán mã mới.",perm:"Mã GitHub chưa có quyền ghi. Tạo lại mã, phần Contents chọn Read and write.",repo:"Không mở được kho tiến độ. Kiểm tra lại kho và mã GitHub.",net:"Chưa có mạng. Có mạng lại app sẽ tự gửi.",srv:"GitHub đang bận, app sẽ tự thử lại.",bad:"Chưa đọc được bản trên GitHub. Tiến độ trong máy này vẫn còn nguyên."};
+const ySt=()=>Y.err?`<b>${YE[Y.err]}</b>`:Y.at?`Đang bật. Lần gần nhất: ${new Date(Y.at).toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})}${fmt(new Date(Y.at))===today()?"":", "+vnd(fmt(new Date(Y.at)))}.`:"Đang bật, chờ lần đồng bộ đầu tiên.";
+const syncCard=()=>`<h3 style="font-size:19px;margin:20px 0 4px">Đồng bộ iPhone và MacBook</h3>${Y.tok?`<p style="margin:0 0 8px" id="syst">${ySt()}</p><div class="row"><button data-act="y-now">Đồng bộ ngay</button><button data-act="y-copy">Chép mã GitHub cho máy kia</button>${/key|perm|repo/.test(Y.err||"")?`<button class="pri" data-act="y-set">Thiết lập lại</button>`:""}<button data-act="y-off">Tắt trên máy này</button></div>`:`<p style="margin:0 0 8px">Học ở máy nào thì máy kia cũng thấy. Thiết lập một lần trên mỗi máy.</p><div class="row"><button class="pri" data-act="y-set">Bật đồng bộ</button></div>`}
+ <details style="margin-top:12px"><summary class="small">Chép tiến độ bằng tay</summary><div class="row" style="margin-top:8px"><button data-act="p-in">Dán mã tiến độ</button><button data-act="p-out">Chép mã của máy này</button></div></details>`;
+const yWarn=()=>Y.tok&&/key|perm|repo/.test(Y.err||"")?`<div class="card" style="margin-bottom:14px"><p style="margin:0 0 10px">${YE[Y.err]} Tiến độ vẫn lưu trong máy này.</p><button data-act="y-set">Thiết lập lại</button></div>`:"";
+function yModal(){modal(`<h3>Bật đồng bộ</h3><p class="small muted" style="margin:0 0 6px">Máy thứ hai thì bỏ qua bước 1 và 2, chỉ cần dán mã đã chép từ máy đầu.</p><ol class="ysteps"><li><a href="${YNEW}" target="_blank" rel="noopener">Mở trang tạo kho</a>. Tên kho đã điền sẵn, kiểm tra đang chọn <b>Private</b> rồi bấm <b>Create repository</b>.</li>
+ <li><a href="${YTOK}" target="_blank" rel="noopener">Mở trang tạo mã</a>. Ở <b>Repository access</b> chọn <b>Only select repositories</b>, chọn <b>${YR}</b>. Kéo xuống bấm <b>Generate token</b> rồi chép mã.</li><li>Dán mã vào đây:</li></ol>
+ <input id="ytok" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="github_pat_…" aria-label="Mã GitHub"><p id="ymsg" class="small" role="status" style="margin:8px 0 0">Mã chỉ lưu trong máy này. Đừng gửi mã cho ai, kể cả trong chat.</p><div class="row" style="margin-top:12px"><button class="pri" data-act="y-go">Bật</button><button data-act="ai-help-x">Đóng</button></div>`)}
+async function yOn(b){
+ const m=$("#ymsg"),t=(/github_pat_\w+/.exec($("#ytok").value)||[""])[0],say=x=>{m.innerHTML=`<b>${x}</b>`;b.disabled=false};
+ if(!t)return say("Mã phải bắt đầu bằng github_pat_, bạn chép lại cả đoạn nhé.");b.disabled=true;m.textContent="Đang kiểm tra…";
+ try{
+  const r=await fetch(YA,{headers:{Authorization:"Bearer "+t,Accept:"application/vnd.github+json"},cache:"no-store"});
+  if(r.status===401)return say("GitHub không nhận mã này. Bạn chép lại hoặc tạo mã mới.");
+  if(r.status===404||r.status===403)return say(`Mã này chưa mở được kho ${YR}. Kiểm tra bước 1 đã xong, và ở bước 2 đã chọn đúng kho.`);
+  if(!r.ok)return say("GitHub đang bận, bạn thử lại sau ít phút.");
+  if((await r.json()).private!==true)return say("Kho đang để công khai. Vào Settings của kho, đổi sang Private rồi bấm Bật lại nhé.");
+ }catch(e){return say("Chưa kết nối được GitHub. Kiểm tra mạng rồi thử lại.")}
+ Y={tok:t,dev:Y.dev||Math.random().toString(36).slice(2,10),seq:Y.seq||0,sha:"",base:null,map:{},pend:{}};S.sv="";
+ while(yBusy)await new Promise(z=>setTimeout(z,100));await ySync();
+ if(Y.err&&Y.err!=="net"){const x=YE[Y.err];Y.tok="";yStore();return say(x.replace("Bấm Thiết lập lại để dán mã mới.",""))}
+ const h=$("#aihelp");if(h)h.remove();S.hello=1;yDraw=0;render();toast(Y.err?YE.net:"Đã bật đồng bộ trên máy này.");
+}
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;
+ if(a==="y-set")yModal();else if(a==="y-go")yOn(b);
+ else if(a==="y-now"){const x=$("#syst");if(x)x.textContent="Đang đồng bộ…";await ySync();yShow()}
+ else if(a==="y-copy"){try{await navigator.clipboard.writeText(Y.tok);toast("Đã chép. Sang máy kia, bấm Bật đồng bộ rồi dán vào.")}catch(x){toast("Máy chưa cho chép, bạn thử lại nhé.")}}
+ else if(a==="y-off"){await ySync();Y={tok:"",dev:Y.dev,seq:Y.seq};yStore();render();toast("Đã tắt. Tiến độ trong máy này vẫn còn.")}
+});
+
 aiState=G.key?"ok":"none";
 route();
 warm();
