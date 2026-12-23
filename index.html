@@ -10,8 +10,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Thanh TOEIC">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
+<link rel="icon" href="icon-192.png?v=3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lora:wght@500;600;700&display=swap" rel="stylesheet">
@@ -887,7 +887,7 @@ function sessBack(){try{if(navigator.audioSession)navigator.audioSession.type="p
 function recKill(){clearTimeout(RC.dog);RC.on=false;RC.cancel=true;try{RC.src&&RC.src.disconnect();RC.node&&RC.node.disconnect()}catch(e){}if(RC.stream)RC.stream.getTracks().forEach(t=>t.stop());if(RC.ctx)RC.ctx.close().catch(()=>{});RC.src=RC.node=RC.stream=RC.ctx=null;sessBack();micState(false)}
 function recStop(){if(!RC.on)return;const{buf,n,sr,cb}=RC,heard=RC.heard||RC.tap&&RC.peak>.002;RC.tap=false;recKill();RC.buf=[];if(!heard){cb(null,"silent");return}cb(b64(wavOf(to16k(buf,n,sr),16000)))}
 const UA=navigator.userAgent,inClaude=/\bClaude\//.test(UA),isCr=/Chrome\/|CriOS/.test(UA)&&!inClaude,onMac=!isIOS&&/Macintosh/.test(UA);
-const VER="23/12 09:25";
+const VER="23/12 09:55";
 const micSys=onMac?`Mở <b>Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Micro</b>, bật cho ${isCr?"Chrome":"Safari (hoặc Thanh TOEIC nếu bạn mở từ Dock)"}, rồi mở lại app.`:"Mở phần cài đặt của máy, cho trình duyệt này dùng micro, rồi mở lại app.";
 const micDenied=()=>inClaude?"Bạn đang mở app bên trong Claude, chỗ này không cho dùng micro. Bấm <b>Chép link</b> rồi dán vào Safari hoặc Chrome.":isIOS?"Mở <b>Cài đặt</b> của iPhone, vào <b>Ứng dụng → Safari → Micro</b>, chọn <b>Cho phép</b>, rồi đóng hẳn app và mở lại.":isCr?"Bấm biểu tượng bên trái thanh địa chỉ, bật <b>Micro</b>, rồi tải lại trang. Vẫn không được thì: "+micSys:onMac?"Trên thanh menu, bấm <b>Safari → Cài đặt cho trang web này</b>, phần <b>Micro</b> chọn <b>Cho phép</b>. Vẫn không được thì: "+micSys:micSys;
 const REC_MSG={get denied(){return micDenied()},sys:micSys,get stuck(){return inClaude?micDenied():"Máy chưa mở mic. Nếu có bảng hỏi dùng micro thì bấm <b>Cho phép</b>. Không thấy bảng nào thì: "+micDenied()},nomic:"Máy này không thấy mic nào. Cắm tai nghe có mic hoặc kiểm tra phần âm thanh của máy.",dead:"Mic mở được nhưng không có tiếng nào về. Đóng hẳn app rồi mở lại nhé.",silent:"Mình chưa nghe thấy gì. Nói gần mic hơn, nói xong thì chạm mic lần nữa để gửi."+(onMac?" Vẫn vậy thì xem <b>Cài đặt hệ thống → Âm thanh → Đầu vào</b> đã chọn đúng mic chưa.":""),fail:"Mic đang bận. Đóng ứng dụng khác đang dùng mic (Zoom, Zalo, Meet) rồi thử lại."};
@@ -1671,7 +1671,7 @@ function vSpeak(){
  if(K.tab==="coach"&&C.phase!=="pick"&&C.phase!=="end")return `<div class="wrap" style="padding-top:12px">${body}</div>`;
  return `<div class="wrap"><div class="view-head"><h1>Giao tiếp mỗi ngày</h1><p class="muted" style="margin:6px 0 0">Nói ít mà đều: mỗi ngày ${plan().cur.s} lượt.</p></div>
  <div class="seg">${tabs.map(t=>`<button class="${K.tab===t[0]?"on":""}" data-act="k-tab" data-t="${t[0]}">${t[1]}</button>`).join("")}</div>${envCard()}${errCard()}${body}
- <div class="row" style="margin-top:16px"><button data-act="dg">Kiểm tra mic và coach</button><span class="small muted">Bản 23/12 09:25</span></div></div>`;
+ <div class="row" style="margin-top:16px"><button data-act="dg">Kiểm tra mic và coach</button><span class="small muted">Bản 23/12 09:55</span></div></div>`;
 }
 
 /* ---------- Progress ---------- */
@@ -1703,7 +1703,7 @@ function vProgress(){
    <label>Điểm hiện tại (nếu biết)<input id="f-cur" inputmode="numeric" placeholder="VD: 450" value="${esc(S.cur)}"></label>
    <label>Điểm mục tiêu<input id="f-target" inputmode="numeric" value="${esc(S.target)}"></label></div>
   <h3 style="font-size:19px;margin:20px 0 2px">Giọng đọc bài học</h3>
-  <p class="small muted" style="margin:0">Giọng AI thu sẵn cho mọi từ, câu ví dụ, câu mẫu và câu Part 5 có sẵn. Chạm để đổi và nghe thử. <b>Bản 23/12 09:25</b></p>
+  <p class="small muted" style="margin:0">Giọng AI thu sẵn cho mọi từ, câu ví dụ, câu mẫu và câu Part 5 có sẵn. Chạm để đổi và nghe thử. <b>Bản 23/12 09:55</b></p>
   <div class="vcs">${NV.map(v=>`<button data-act="nv" data-v="${v[0]}" class="${nvId()===v[0]?"on":""}" aria-pressed="${nvId()===v[0]}"><b>${v[1]}</b><small>${v[2]}</small></button>`).join("")}</div>
   <button data-act="atest">Không nghe được? Kiểm tra âm thanh</button><div id="adiag"></div>
   <label class="row" style="margin:10px 0"><input type="checkbox" id="f-snd" style="width:22px;min-height:22px;height:22px" ${S.mute?"":"checked"}> Tiếng báo đúng / sai</label>
