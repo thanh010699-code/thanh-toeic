@@ -727,7 +727,7 @@ let SH={id:0,step:-1,gap:false,steps:[],text:""};
 const NV=[["heart","Heart","Giọng Mỹ, nữ · ấm"],["michael","Michael","Giọng Mỹ, nam · trầm"],["emma","Emma","Giọng Anh, nữ · rõ"]];
 const nvId=()=>NV.some(v=>v[0]===S.nv)?S.nv:"heart";
 const CL={tok:0,packs:{},buf:{},end:null,idx:null,node:null,log:[]};
-let AC=null,AU=null,ACX=false,ACT=Date.now();
+let AC=null,AU=null,ACX=false,AUX=false,AUok=false;
 const getJ=u=>fetch(u).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r});
 const clipIdx=()=>CL.idx||(CL.idx=getJ("audio/index.json").then(r=>r.json()).then(j=>{const n={};j.texts.forEach((t,i)=>n[t]=i);return{n,off:j.off,size:j.size}}).catch(e=>{CL.idx=null;throw e}));
 const pack=id=>CL.packs[id]||(CL.packs[id]=getJ("audio/"+id+".mp3").then(r=>r.arrayBuffer()).catch(e=>{delete CL.packs[id];throw e}));
@@ -746,26 +746,32 @@ function kaStart(){if(!isIOS||RC.on||RC.starting)return Promise.resolve();clearT
  return Promise.race([Promise.resolve(e.play()).then(()=>{KA.st="đang chạy"},x=>{KA.st="lỗi "+errT(x)}),new Promise(k=>setTimeout(k,700))])}
 function kaStop(){if(!KA.el)return;clearTimeout(KA.t);KA.t=setTimeout(()=>{try{KA.el.pause()}catch(e){}KA.st="đã nghỉ"},8000)}
 /* iPhone chỉ mở tiếng trong lúc đang chạm: thử lại ở mọi lần chạm cho tới khi bộ phát chạy */
-{const f=()=>{ACX=true};try{navigator.mediaDevices.addEventListener("devicechange",f)}catch(e){}document.addEventListener("visibilitychange",()=>{if(!document.hidden)f()})}
-function acFresh(){if(!isIOS||!AC||CL.node||RC.on||RC.starting)return;const now=Date.now();if(!ACX&&AC.state!=="interrupted"&&now-ACT<15000)return;ACX=false;ACT=now;const o=AC;AC=null;try{o.close().catch(()=>{})}catch(e){}}
+{const f=()=>{ACX=AUX=true};try{navigator.mediaDevices.addEventListener("devicechange",f)}catch(e){}if(isIOS){const g=()=>{f();hush();LP.st="";ltUI()};document.addEventListener("visibilitychange",()=>{if(document.hidden)g();else f()});addEventListener("pagehide",g)}}
+function acFresh(){if(!isIOS||!AC||CL.node||RC.on||RC.starting)return;if(!ACX&&AC.state!=="interrupted")return;ACX=false;if(KA.el){clearTimeout(KA.t);try{KA.el.pause()}catch(e){}KA.el=null;KA.ok=false;KA.st="chưa chạy"}const o=AC;AC=null;try{o.close().catch(()=>{})}catch(e){}}
 /* cách 2: thẻ audio phải được mở trong lúc chạm */
-function auReady(){if(S.ap!=="el"||AU)return;AU=new Audio();AU.src=kaEl().src;AU.play().catch(()=>{})}
+function auReady(){
+ if(!isIOS||RC.on||RC.starting||AU&&(AU._c||AUok&&!AUX))return;
+ if(!AU||AUX){if(AU)try{AU.onended=AU.onerror=null;AU.pause();AU.removeAttribute("src");AU.load()}catch(e){}AU=new Audio();AU.setAttribute("playsinline","");AUX=AUok=false}
+ const a=AU;a.onended=a.onerror=null;a.src=kaEl().src;sess("playback");a.play().then(()=>{if(a===AU)AUok=true;if(!a._c)a.pause()}).catch(()=>{})}
 function unlockAudio(){auReady();acFresh();if(isIOS&&!KA.ok){kaStart().then(()=>{if(KA.st==="đang chạy")KA.ok=true;kaStop()})}const c=getAC();if(!c||c.state==="running")return;try{c.resume().catch(()=>{});const s=c.createBufferSource();s.buffer=c.createBuffer(1,1,22050);s.connect(c.destination);s.start(0)}catch(e){}}
 ["touchend","pointerup","click","keydown"].forEach(ev=>document.addEventListener(ev,unlockAudio,{capture:true,passive:true}));
 function hush(){CL.tok++;if(CL.node){const n=CL.node;CL.node=null;n.onended=null;try{n.stop()}catch(e){}}if(AU)try{AU.pause()}catch(e){}if(CL.end){const f=CL.end;CL.end=null;f()}try{speechSynthesis.cancel()}catch(e){}}
 const decode=b=>new Promise((ok,no)=>{const p=AC.decodeAudioData(b.slice(0),ok,e=>no(e||new Error("decode")));if(p&&p.catch)p.catch(no)});
 async function acReady(){const c=getAC();if(!c)throw new Error("no AudioContext");if(c.state!=="running"){c.resume().catch(()=>{});for(let i=0;i<12&&c.state!=="running";i++)await new Promise(r=>setTimeout(r,60))}if(c.state!=="running")throw new Error("AudioContext "+c.state)}
 async function playWA(c,tok,test){
- if(S.ap==="el"&&!test)throw new Error("cách 2");ACT=Date.now();
+ if(!test&&(S.ap||(isIOS?"el":"wa"))==="el")try{return await playEl(c,tok,new Uint8Array(c.bytes)[0]===82?"audio/wav":"")}catch(e){if(tok!==CL.tok)return}
  await kaStart();await acReady();const buf=CL.buf[c.key]||(CL.buf[c.key]=await decode(c.bytes));if(tok!==CL.tok)return;
  return new Promise((ok,no)=>{const s=AC.createBufferSource();s.buffer=buf;s.connect(AC.destination);CL.node=s;
-  const fin=()=>{if(CL.node===s){CL.node=null;CL.end=null}clearTimeout(t);ACT=Date.now();kaStop();ok()};const t=setTimeout(fin,buf.duration*1000+1500);CL.end=()=>{clearTimeout(t);ok()};s.onended=fin;s.start();
+  const fin=()=>{if(CL.node===s){CL.node=null;CL.end=null}clearTimeout(t);kaStop();ok()};const t=setTimeout(fin,buf.duration*1000+1500);CL.end=()=>{clearTimeout(t);ok()};s.onended=fin;s.start();
   /* đồng hồ của bộ phát đứng yên nghĩa là không có tiếng ra: chuyển sang thẻ audio */
   const x0=AC,t0=AC.currentTime;setTimeout(()=>{if(CL.node!==s||x0.currentTime-t0>.05)return;clearTimeout(t);CL.node=null;CL.end=null;s.onended=null;try{s.stop()}catch(e){}ACX=true;no(new Error("bộ phát đứng yên"))},700)});
 }
 function playEl(c,tok,mime){return new Promise((ok,no)=>{const u=new Uint8Array(c.bytes);let s="";for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));
- if(tok!==CL.tok)return ok();AU=AU||new Audio();CL.end=ok;AU.onended=()=>{CL.end=null;ok()};AU.onerror=()=>{CL.end=null;no(new Error("media "+(AU.error&&AU.error.code)))};
- AU.src="data:"+(mime||"audio/mpeg")+";base64,"+btoa(s);const p=AU.play();p&&p.catch(e=>{if(tok!==CL.tok)return ok();CL.end=null;no(e)})})}
+ if(tok!==CL.tok)return ok();const a=AU=AU||new Audio();let t=null;const end=(f,x)=>{clearTimeout(t);a._c=false;a.onended=a.onerror=null;if(CL.end===stop)CL.end=null;f(x)},stop=()=>end(ok);
+ CL.end=stop;a._c=true;a.onended=()=>end(ok);a.onerror=()=>end(no,new Error("media "+(a.error&&a.error.code)));
+ a.src="data:"+(mime||"audio/mpeg")+";base64,"+btoa(s);const p=a.play();p&&p.catch(e=>{if(tok!==CL.tok)return;AUX=true;end(no,e)});
+ /* bấm phát mà không chạy: báo lỗi để đổi sang cách kia, lần chạm sau dựng thẻ mới */
+ t=setTimeout(()=>{if(tok===CL.tok&&a._c&&!(a.currentTime>0)){AUX=true;try{a.pause()}catch(e){}end(no,new Error("thẻ audio đứng yên"))}},2500)})}
 const errT=e=>String(e&&(e.name&&e.name!=="Error"?e.name+": ":"")+(e.message||e)||"?").slice(0,120);
 /* ghi lại đường phát gần nhất để tìm lỗi trên máy thật */
 function note(path,err){const k=path+"|"+err+"|"+KA.st;if(CL.last===k)return;CL.last=k;S.diag={at:new Date().toISOString(),path,err:err||"",ac:AC?AC.state:"none",ka:KA.st,sess:navigator.audioSession?navigator.audioSession.type:"none",ua:navigator.userAgent.slice(0,160)};save()}
@@ -797,7 +803,7 @@ async function audioTest(){
  try{const x=await clipIdx();put("Danh sách giọng",Object.keys(x.n).length+" câu",true);c=await clipBytes(x.n[T],false);put("Tải file giọng",c.bytes.byteLength+" byte",c.bytes.byteLength>1000)}catch(e){put("Tải file giọng",errT(e),false)}
  try{await kaStart();await acReady();put("Bộ phát",AC.state+", chống Im lặng: "+(isIOS?KA.st:"không cần")+", session "+(navigator.audioSession?navigator.audioSession.type:"không có"),true);if(c){const t0=AC.currentTime;await playWA(c,tok,1);put("Cách 1, Web Audio","đã phát "+(AC.currentTime-t0).toFixed(1)+" giây",AC.currentTime-t0>.5)}}catch(e){put("Cách 1, Web Audio",errT(e),false)}
  if(c&&tok===CL.tok){await wait(400);try{await playEl(c,tok);put("Cách 2, thẻ audio","đã phát xong",true)}catch(e){put("Cách 2, thẻ audio",errT(e),false)}}
- if(c&&tok===CL.tok&&el())el().insertAdjacentHTML("beforeend",`<p style="margin:10px 0 6px"><b>App vừa đọc một câu hai lần. Bạn nghe được lần nào?</b></p><div class="row"><button data-act="ap" data-v="">Cả hai lần</button><button data-act="ap" data-v="">Chỉ lần 1</button><button data-act="ap" data-v="el">Chỉ lần 2</button><button data-act="ap" data-v="0">Không lần nào</button></div>`);
+ if(c&&tok===CL.tok&&el())el().insertAdjacentHTML("beforeend",`<p style="margin:10px 0 6px"><b>App vừa đọc một câu hai lần. Bạn nghe được lần nào?</b></p><div class="row"><button data-act="ap" data-v="">Cả hai lần</button><button data-act="ap" data-v="wa">Chỉ lần 1</button><button data-act="ap" data-v="el">Chỉ lần 2</button><button data-act="ap" data-v="0">Không lần nào</button></div>`);
  S.atest={at:new Date().toISOString(),out:out.map(o=>(o[2]?"ok ":"LOI ")+o[0]+": "+o[1]),ua:navigator.userAgent.slice(0,160)};save();
 }
 /* tiếng "ting" đúng / sai */
@@ -956,7 +962,7 @@ function sessBack(){sess("playback")}
 function recKill(){clearTimeout(RC.dog);RC.on=false;RC.cancel=true;ACX=true;try{RC.src&&RC.src.disconnect();RC.node&&RC.node.disconnect()}catch(e){}if(RC.stream)RC.stream.getTracks().forEach(t=>t.stop());if(RC.ctx)RC.ctx.close().catch(()=>{});RC.src=RC.node=RC.stream=RC.ctx=null;sessBack();micState(false)}
 function recStop(){if(!RC.on)return;const{buf,n,sr,cb}=RC,heard=RC.heard||RC.tap&&RC.peak>.002;RC.tap=false;recKill();RC.buf=[];if(!heard){cb(null,"silent");return}cb(b64(wavOf(to16k(buf,n,sr),16000)))}
 const UA=navigator.userAgent,macApp=/ThanhToeicMac\//.test(UA),inClaude=/\bClaude\//.test(UA),isCr=/Chrome\/|CriOS/.test(UA)&&!inClaude,onMac=!isIOS&&/Macintosh/.test(UA);
-const VER="23/12 18:52";
+const VER="23/12 18:56";
 const micSys=onMac?`Mở <b>Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Micro</b>, bật cho ${macApp?"Thanh TOEIC":isCr?"Chrome":"Safari (hoặc Thanh TOEIC nếu bạn mở từ Dock)"}, rồi mở lại app.`:"Mở phần cài đặt của máy, cho trình duyệt này dùng micro, rồi mở lại app.";
 const micDenied=()=>inClaude?"Bạn đang mở app bên trong Claude, chỗ này không cho dùng micro. Bấm <b>Chép link</b> rồi dán vào Safari hoặc Chrome.":isIOS?"Mở <b>Cài đặt</b> của iPhone, vào <b>Ứng dụng → Safari → Micro</b>, chọn <b>Cho phép</b>, rồi đóng hẳn app và mở lại. Lần chạm mic đầu tiên sau mỗi lần mở app, iPhone có thể hỏi lại, bạn bấm <b>Cho phép</b>. Đã cho phép mà vẫn báo lỗi này thì khởi động lại iPhone.":macApp?micSys:isCr?"Bấm biểu tượng bên trái thanh địa chỉ, bật <b>Micro</b>, rồi tải lại trang. Vẫn không được thì: "+micSys:onMac?"Trên thanh menu, bấm <b>Safari → Cài đặt cho trang web này</b>, phần <b>Micro</b> chọn <b>Cho phép</b>. Vẫn không được thì: "+micSys:micSys;
 const REC_MSG={get denied(){return micDenied()},sys:micSys,get stuck(){return inClaude?micDenied():"Máy chưa mở mic. Nếu có bảng hỏi dùng micro thì bấm <b>Cho phép</b>. Không thấy bảng nào thì: "+micDenied()},nomic:"Máy này không thấy mic nào. Cắm tai nghe có mic hoặc kiểm tra phần âm thanh của máy.",dead:"Mic mở được nhưng không có tiếng nào về. Bạn chạm mic thêm lần nữa. Vẫn vậy thì đóng hẳn app rồi mở lại nhé.",silent:"Mình chưa nghe thấy gì. Nói gần mic hơn, nói xong thì chạm mic lần nữa để gửi."+(onMac?" Vẫn vậy thì xem <b>Cài đặt hệ thống → Âm thanh → Đầu vào</b> đã chọn đúng mic chưa.":""),fail:"Mic đang bận. Đóng ứng dụng khác đang dùng mic (Zoom, Zalo, Meet) rồi thử lại."};
@@ -1647,7 +1653,7 @@ function vSpeak(){
  if(K.tab==="coach"&&C.phase!=="pick"&&C.phase!=="end")return `<div class="wrap" style="padding-top:12px">${body}</div>`;
  return `<div class="wrap"><div class="view-head"><h1>Giao tiếp mỗi ngày</h1><p class="muted" style="margin:6px 0 0">Nói chuyện tự do. Phần nói của buổi học nằm ở trang Hôm nay.</p></div>
  <div class="seg">${tabs.map(t=>`<button class="${K.tab===t[0]?"on":""}" data-act="k-tab" data-t="${t[0]}">${t[1]}</button>`).join("")}</div>${envCard()}${errCard()}${body}
- <div class="row" style="margin-top:16px"><button data-act="dg">Kiểm tra mic và coach</button><span class="small muted">Bản 23/12 18:52</span></div></div>`;
+ <div class="row" style="margin-top:16px"><button data-act="dg">Kiểm tra mic và coach</button><span class="small muted">Bản 23/12 18:56</span></div></div>`;
 }
 
 /* ---------- Progress ---------- */
@@ -1680,7 +1686,7 @@ function vProgress(){
    <label>Điểm hiện tại (nếu biết)<input id="f-cur" inputmode="numeric" placeholder="VD: 450" value="${esc(S.cur)}"></label>
    <label>Điểm mục tiêu<input id="f-target" inputmode="numeric" value="${esc(S.target)}"></label></div>
   <h3 style="font-size:19px;margin:20px 0 2px">Giọng đọc bài học</h3>
-  <p class="small muted" style="margin:0">Giọng AI thu sẵn cho mọi từ, câu ví dụ, câu mẫu và câu Part 5 có sẵn. Chạm để đổi và nghe thử. <b>Bản 23/12 18:52</b></p>
+  <p class="small muted" style="margin:0">Giọng AI thu sẵn cho mọi từ, câu ví dụ, câu mẫu và câu Part 5 có sẵn. Chạm để đổi và nghe thử. <b>Bản 23/12 18:56</b></p>
   <div class="vcs">${NV.map(v=>`<button data-act="nv" data-v="${v[0]}" class="${nvId()===v[0]?"on":""}" aria-pressed="${nvId()===v[0]}"><b>${v[1]}</b><small>${v[2]}</small></button>`).join("")}</div>
   <button data-act="atest">Không nghe được? Kiểm tra âm thanh</button><div id="adiag"></div>
   <label class="row" style="margin:10px 0"><input type="checkbox" id="f-snd" style="width:22px;min-height:22px;height:22px" ${S.mute?"":"checked"}> Tiếng báo đúng / sai</label>
@@ -2147,7 +2153,7 @@ document.addEventListener("click",e=>{
  const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;
  if(L&&(a.startsWith("l-")||a==="mt")){lessonAct(a,b);return}
  if(a==="atest"){audioTest();return}
- if(a==="ap"){const v=b.dataset.v;if(v==="0"){modal(`<h3>Chưa có tiếng</h3><ol><li>Bấm nút tăng âm lượng trong lúc app đang đọc. iPhone giữ âm lượng riêng cho tai nghe Bluetooth.</li><li>Mở Trung tâm điều khiển, chạm biểu tượng phát âm thanh, kiểm tra đang chọn đúng tai nghe.</li><li>Đóng hẳn app, nối tai nghe trước rồi mở lại app.</li></ol><button class="pri" data-act="ai-help-x">Đã hiểu</button>`);return}if(v)S.ap=v;else delete S.ap;save();toast(v?"Từ giờ app phát theo cách 2 trên máy này.":"Đã nhớ. App phát như bình thường.");return}
+ if(a==="ap"){const v=b.dataset.v;if(v==="0"){modal(`<h3>Chưa có tiếng</h3><ol><li>Bấm nút tăng âm lượng trong lúc app đang đọc. iPhone giữ âm lượng riêng cho tai nghe Bluetooth.</li><li>Mở Trung tâm điều khiển, chạm biểu tượng phát âm thanh, kiểm tra đang chọn đúng tai nghe.</li><li>Đóng hẳn app, nối tai nghe trước rồi mở lại app.</li></ol><button class="pri" data-act="ai-help-x">Đã hiểu</button>`);return}if(v)S.ap=v;else delete S.ap;save();toast(v?"Từ giờ app phát theo cách bạn nghe được trên máy này.":"Đã nhớ. App phát như bình thường.");return}
  if(a==="lesson"){startLesson();return}
  if(a==="stop"){const k=b.dataset.k;if(k==="words")startLesson();else if(k==="listen")startListen();else location.hash="#"+k;return}
  if(a==="game"){const g=b.dataset.g;if(g==="listen")startListen();else if(g==="race")startMatch();else if(g==="reflex"){K.tab="reflex";location.hash="#speak"}else{if(location.hash!=="#words"){location.hash="#words";setTimeout(()=>startStudy("flash"),30)}else startStudy("flash")}return}
