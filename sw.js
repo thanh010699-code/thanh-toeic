@@ -1,5 +1,5 @@
 /* trang: ưu tiên mạng để luôn có bản mới; giọng đọc và ảnh: ưu tiên bản đã lưu, để học được khi mất mạng */
-const V="86e556e6",SHELL="shell-"+V,AUD="audio-e0477cbb";
+const V="51e12ef4",SHELL="shell-"+V,AUD="audio-e0477cbb";
 const FILES=["./","audio/index.json","dog.webp","thanh-hero1.webp","rec-worklet.js","manifest.webmanifest","icon-192.png","apple-touch-icon.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(SHELL).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:"reload"})))).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==SHELL&&x!==AUD&&x!=="fonts").map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});

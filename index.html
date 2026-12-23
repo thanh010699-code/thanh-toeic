@@ -414,6 +414,7 @@ body.bk #bk{display:inline-flex}body.bk #inst{display:none}
 .kerr{margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--accbg);border:1px solid var(--acc);overflow-wrap:anywhere}
 .ltop .lbk{white-space:nowrap;width:auto;font-size:15px;padding:6px 10px}
 @media(max-width:760px){body.bk .brand small,body.bk .brand i{display:none}}
+.go{display:block;width:100%;max-width:420px;margin-top:14px;font-size:19px}.go small{display:block;font-size:14px;font-weight:500;opacity:.9}
 </style>
 <script>
 {
@@ -1571,10 +1572,11 @@ function vCoach(){
   ${G.key?"":keyCard()}
   <div class="card" style="max-width:820px;margin-bottom:14px"><h3 style="font-size:21px;margin-bottom:6px">Nói chuyện với coach</h3>
   <p style="margin:0">${flow()==="live"?"Coach hỏi thành tiếng, bạn nói trả lời, app tự gửi khi bạn ngừng. Coach sửa câu cho bạn rồi hỏi tiếp luôn, như đang trò chuyện.":"Khởi động bằng 2 câu ôn. Sau mỗi câu trả lời, coach sửa rồi bạn nói lại câu đúng để app chấm từng từ, xong mới sang câu tiếp."}</p>
-  <div class="seg" style="margin:12px 0 0"><button class="${flow()==="live"?"on":""}" data-act="c-flow" data-f="live">Nói trực tiếp</button><button class="${flow()==="drill"?"on":""}" data-act="c-flow" data-f="drill">Sửa rồi nói lại</button></div>
+  ${G.key?`<button class="chunk go" data-act="c-go">🎤 Bắt đầu nói<small>${esc(lastTopic().vi)}</small></button>`:""}<p class="small muted" style="margin:14px 0 6px">Cách luyện</p><div class="seg" style="margin:0"><button class="${flow()==="live"?"on":""}" data-act="c-flow" data-f="live">Nói trực tiếp</button><button class="${flow()==="drill"?"on":""}" data-act="c-flow" data-f="drill">Sửa rồi nói lại</button></div>
   ${tags.length?`<p class="small" style="margin:10px 0 0"><b>Lỗi bạn hay mắc:</b> ${tags.map(t=>esc(TAGVI[t]||t)).join(" · ")}</p>`:""}
   ${last?`<div class="row" style="margin-top:12px"><button class="ind" data-act="c-review" ${aiState==="none"?"":""}>Ôn bài buổi trước (${esc(last.d===today()?"hôm nay":vnd(last.d))})</button></div>`:""}
   <p class="small muted" style="margin:10px 0 0">Coach nghe đoạn bạn thu nên góp ý được cả phát âm. AI vẫn có lúc nghe nhầm, thấy lạ thì bạn nói lại lần nữa.</p></div>
+  <h3 style="font-size:19px;margin:20px 0 10px">${G.key?"Hoặc bấm một chủ đề để nói luôn":"Chủ đề, dùng được sau khi bật coach"}</h3>
   <div class="scen">${CTOP.map(t=>`<button data-act="c-start" data-id="${t.id}">${ic(t.id,32)}<b>${esc(t.vi)}</b></button>`).join("")}</div>`;
  }
  if(C.phase==="end"){
@@ -1655,7 +1657,7 @@ function vProgress(){
    <label>Điểm hiện tại (nếu biết)<input id="f-cur" inputmode="numeric" placeholder="VD: 450" value="${esc(S.cur)}"></label>
    <label>Điểm mục tiêu<input id="f-target" inputmode="numeric" value="${esc(S.target)}"></label></div>
   <h3 style="font-size:19px;margin:20px 0 2px">Giọng đọc bài học</h3>
-  <p class="small muted" style="margin:0">Giọng AI thu sẵn cho mọi từ, câu ví dụ, câu mẫu và câu Part 5 có sẵn. Chạm để đổi và nghe thử. <b>Bản 23/12 09:03</b></p>
+  <p class="small muted" style="margin:0">Giọng AI thu sẵn cho mọi từ, câu ví dụ, câu mẫu và câu Part 5 có sẵn. Chạm để đổi và nghe thử. <b>Bản 23/12 09:18</b></p>
   <div class="vcs">${NV.map(v=>`<button data-act="nv" data-v="${v[0]}" class="${nvId()===v[0]?"on":""}" aria-pressed="${nvId()===v[0]}"><b>${v[1]}</b><small>${v[2]}</small></button>`).join("")}</div>
   <button data-act="atest">Không nghe được? Kiểm tra âm thanh</button><div id="adiag"></div>
   <label class="row" style="margin:10px 0"><input type="checkbox" id="f-snd" style="width:22px;min-height:22px;height:22px" ${S.mute?"":"checked"}> Tiếng báo đúng / sai</label>
@@ -1708,6 +1710,7 @@ function progMerge(r){
 const moveCard=()=>`<h3 style="font-size:19px;margin:20px 0 4px">Chuyển tiến độ</h3><p class="small muted" style="margin:0 0 8px">Tiến độ nằm trong máy này. Muốn dùng trên máy khác hay cất bản dự phòng thì chép mã rồi dán vào app bên kia.</p><div class="row"><button data-act="p-in">Dán mã tiến độ</button><button data-act="p-out">Chép mã của máy này</button></div>`;
 function vWelcome(){if(S.hello||S.imp||Object.keys(S.words).length>1)return "";
  return `<section class="sec"><div class="wrap"><div class="card" style="max-width:820px"><h3 style="font-size:20px;margin-bottom:6px">Mới cài app?</h3><p style="margin:0 0 12px">Dán mã tiến độ để học tiếp từ chỗ cũ, rồi bật coach để luyện nói.</p><div class="row"><button class="pri" data-act="p-in">Dán mã tiến độ</button>${G.key?"":`<button data-act="g-go">Bật coach</button>`}<button data-act="p-skip">Bỏ qua</button></div></div></div></section>`}
+const lastTopic=()=>{const s=coach().sessions,l=s[s.length-1];return CTOP.find(x=>l&&x.vi===l.topic)||CTOP[0]};
 /* ---- Nút quay lại: lùi từng bước, hết bước thì về màn hình trước đó ---- */
 const HS=[];let hsBack=false;
 function goBack(){
@@ -1725,6 +1728,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
  else if(a==="g-save")keySave();
  else if(a==="g-paste")keyPaste();
  else if(a==="back")goBack();
+ else if(a==="c-go")startCoach("talk",lastTopic());
  else if(a==="b-end"){$("#aihelp").remove();if(C.busy)return;endCoach()}
  else if(a==="g-go"){K.tab="coach";if(C.phase!=="pick"&&C.phase!=="end"){}location.hash="#speak"}
  else if(a==="g-del"){G.key="";try{localStorage.removeItem(GK)}catch(x){}aiState="none";render();toast("Đã xóa khóa khỏi máy này. Bạn có thể xóa hẳn khóa ở trang của Google.")}
@@ -1781,6 +1785,7 @@ document.addEventListener("click",e=>{
  else if(a==="grade"){e.stopPropagation();grade(+b.dataset.g)}
  else if(a==="w-exit"){V.mode="home";render()}
  else if(a==="topic"){V.topic=b.dataset.t;render()}
+ else if(a==="k-tab"&&b.dataset.t===K.tab&&(K.tab==="reflex"||G.key&&C.phase==="pick")){if(K.tab==="coach")startCoach("talk",lastTopic());else if(K.ri<0)nextReflex()}
  else if(a==="k-tab"){stopShadow();K.tab=b.dataset.t;clearInterval(K.timer);render()}
  else if(a==="rfx-go"||a==="rfx-next"){const v=($("#rin")||{}).value;if(a==="rfx-next"&&v&&v.trim()){D().s++;save()}if($("#rin"))$("#rin").value="";nextReflex()}
  else if(a==="rfx-show"){K.rshow=true;clearInterval(K.timer);render();say(RFX[K.ri][2])}
@@ -1800,6 +1805,7 @@ document.addEventListener("click",e=>{
  else if(a==="shadow"){if(SH.step>=0)stopShadow();else shadow(b.dataset.t)}
  else if(a==="c-hint")starter();
  else if(a==="kb-hold"){clearInterval(LV.kt);LV.kt=null;LV.off=true;$("#autobar").innerHTML="";const e=$("#tin");if(e)e.focus()}
+ else if(a==="c-flow"&&G.key&&b.dataset.f===flow())startCoach("talk",lastTopic());
  else if(a==="c-flow"){S.flow=b.dataset.f;save();render()}
  else if(a==="c-rep"){const q=[...C.log].reverse().find(x=>x.who==="coach");C.next={q:q.text,hint:q.vi,again:true};C.queue=[];C.qi=0;C.target=b.dataset.t;C.tvi=b.dataset.vi;C.hide=false;C.tries=0;C.sounds=[];C.chunks=[];C.phase="rep";kbReset();render();shadow(C.target,[]);chatEnd()}
  else if(a==="c-end"){stopShadow();hush();if(mic.on){mic.done=null;if(RC.on)recKill();else micStop()}endCoach()}
